@@ -1,0 +1,3721 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerFlow — Personal &amp; Business Finance</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --bg-mesh:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.11) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.09) 0px, transparent 44%),
+        radial-gradient(at 50% 100%, rgba(59, 130, 246, 0.07) 0px, transparent 46%);
+      --surface: #ffffff;
+      --surface-glass: rgba(255, 255, 255, 0.82);
+      --surface-muted: #f5f7fb;
+      --surface-hover: #f8faff;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.1);
+      --primary-border: rgba(79, 70, 229, 0.24);
+      --income: #10b981;
+      --income-dark: #059669;
+      --income-soft: rgba(16, 185, 129, 0.11);
+      --income-border: rgba(16, 185, 129, 0.26);
+      --expense: #f43f5e;
+      --expense-dark: #e11d48;
+      --expense-soft: rgba(244, 63, 94, 0.1);
+      --expense-border: rgba(244, 63, 94, 0.24);
+      --amber: #d97706;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --grid-line: rgba(15, 23, 42, 0.06);
+      --axis-text: #64748b;
+      --radius: 18px;
+      --radius-sm: 11px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 16px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 28px -8px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.22);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-mesh:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.13) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(56, 189, 248, 0.08) 0px, transparent 48%);
+      --surface: #111a2e;
+      --surface-glass: rgba(17, 26, 46, 0.8);
+      --surface-muted: #17233b;
+      --surface-hover: #1b2944;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #818cf8;
+      --primary-hover: #6366f1;
+      --primary-soft: rgba(129, 140, 248, 0.16);
+      --primary-border: rgba(129, 140, 248, 0.34);
+      --income: #34d399;
+      --income-dark: #34d399;
+      --income-soft: rgba(52, 211, 153, 0.14);
+      --income-border: rgba(52, 211, 153, 0.3);
+      --expense: #fb7185;
+      --expense-dark: #fb7185;
+      --expense-soft: rgba(251, 113, 133, 0.14);
+      --expense-border: rgba(251, 113, 133, 0.3);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --grid-line: rgba(148, 163, 184, 0.12);
+      --axis-text: #94a3b8;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 6px 20px -6px rgba(0, 0, 0, 0.42);
+      --shadow-md: 0 16px 34px -10px rgba(0, 0, 0, 0.52);
+      --shadow-lg: 0 24px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background-color: var(--bg);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.2s ease;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    svg.ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    svg.ico-sm {
+      width: 13px;
+      height: 13px;
+    }
+
+    svg.ico-lg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 55%, #10b981 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.55);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Pill Nav Tabs in Header */
+    .nav-pills {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .nav-pill:hover {
+      color: var(--text);
+    }
+
+    .nav-pill.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 650;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .status-pill.live {
+      background: var(--income-soft);
+      border-color: var(--income-border);
+      color: var(--income-dark);
+    }
+
+    .status-pill.live .status-dot {
+      background: var(--income);
+      animation: pulse 2.2s infinite;
+    }
+
+    .status-pill.offline {
+      background: var(--expense-soft);
+      border-color: var(--expense-border);
+      color: var(--expense-dark);
+    }
+
+    .status-pill.offline .status-dot {
+      background: var(--expense);
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+      }
+
+      70% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+
+    /* Buttons & Inputs */
+    select,
+    input,
+    textarea,
+    button {
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-muted);
+      border-color: var(--text-muted);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.6);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-income {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.55);
+    }
+
+    .btn-income:hover {
+      background: linear-gradient(135deg, #047857 0%, #059669 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-expense {
+      background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 16px -6px rgba(244, 63, 94, 0.55);
+    }
+
+    .btn-expense:hover {
+      background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      box-shadow: none;
+      padding: 6px 9px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+      border-color: transparent;
+      transform: none;
+    }
+
+    .btn-danger-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--expense-dark);
+      box-shadow: none;
+      padding: 6px 9px;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--expense-soft);
+      border-color: transparent;
+      transform: none;
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .select-compact {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Export Dropdown Menu */
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 280px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 15px;
+      box-shadow: var(--shadow-lg);
+      padding: 7px;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: all 0.16s ease;
+    }
+
+    .dropdown.open .dropdown-menu {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+
+    .dropdown-item:hover {
+      background: var(--surface-muted);
+    }
+
+    .dropdown-item .di-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .dropdown-item.inc .di-icon {
+      background: var(--income-soft);
+      color: var(--income-dark);
+    }
+
+    .dropdown-item.exp .di-icon {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .dropdown-item strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 650;
+      line-height: 1.25;
+    }
+
+    .dropdown-item small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .dropdown-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 5px 8px;
+    }
+
+    /* Container & Views */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tab-view {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .tab-view[hidden] {
+      display: none !important;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Greeting / Context Banner */
+    .welcome-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .welcome-row h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .welcome-row p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .welcome-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .offline-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: var(--expense-soft);
+      border: 1px solid var(--expense-border);
+      color: var(--expense-dark);
+      font-size: 13px;
+    }
+
+    .offline-banner.show {
+      display: flex;
+    }
+
+    .offline-banner code {
+      background: rgba(244, 63, 94, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* KPI Row with Featured Hero Card */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1.22fr 1fr 1fr 1.15fr;
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-card.hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 48%, #065f46 100%);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      box-shadow: 0 14px 32px -12px rgba(30, 27, 75, 0.55);
+    }
+
+    .kpi-card.hero::after {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      right: -42px;
+      top: -52px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.34) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .kpi-card.hero.biz-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 58%, #0d9488 100%);
+      box-shadow: 0 14px 32px -12px rgba(29, 78, 216, 0.48);
+    }
+
+    .kpi-card.hero .kpi-label {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .kpi-card.hero .kpi-value {
+      color: #fff;
+      font-size: 29px;
+    }
+
+    .kpi-card.hero .kpi-meta {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .kpi-card.hero .badge {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .hero-meter {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .hero-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #34d399, #a7f3d0);
+      transition: width 0.35s ease;
+    }
+
+    .hero-meter-fill.neg {
+      background: linear-gradient(90deg, #fb7185, #fecdd3);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .kpi-icon-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon-circle.inc {
+      background: var(--income-soft);
+      color: var(--income-dark);
+    }
+
+    .kpi-icon-circle.exp {
+      background: var(--expense-soft);
+      color: var(--expense-dark);
+    }
+
+    .kpi-icon-circle.avg {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .kpi-value.pos {
+      color: var(--income-dark);
+    }
+
+    .kpi-value.neg {
+      color: var(--expense-dark);
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .avg-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .avg-mini-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .avg-mini-item span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .avg-mini-item strong {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .badge-income {
+      background: var(--income-soft);
+      color: var(--income-dark);
+    }
+
+    .badge-expense {
+      background: var(--expense-soft);
+      color: var(--expense-dark);
+    }
+
+    .badge-neutral {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .badge-blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 365px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .form-card {
+      position: sticky;
+      top: 82px;
+    }
+
+    .form-card.editing {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-md);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .segmented button.active.expense {
+      background: var(--surface);
+      color: var(--expense-dark);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .segmented button.active.income {
+      background: var(--surface);
+      color: var(--income-dark);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 9.5px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .cat-chip:hover {
+      border-color: var(--primary-border);
+      color: var(--text);
+    }
+
+    .cat-chip.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .form-error {
+      display: none;
+      margin-bottom: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--expense-soft);
+      border: 1px solid var(--expense-border);
+      color: var(--expense-dark);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .form-error.show {
+      display: block;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .form-actions .btn-submit {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* Charts */
+    .charts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-line {
+      width: 18px;
+      height: 0;
+      border-top: 2px dashed;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 265px;
+    }
+
+    .chart-wrap.compact {
+      min-height: 215px;
+    }
+
+    .chart-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chart-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 225px;
+      text-align: center;
+      color: var(--text-muted);
+      gap: 10px;
+      padding: 24px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      background: var(--surface-muted);
+    }
+
+    .chart-empty .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .chart-empty p {
+      margin: 0;
+      font-size: 13px;
+      max-width: 360px;
+    }
+
+    .bar-group {
+      cursor: pointer;
+    }
+
+    .bar-group:hover .bar-hit {
+      fill: var(--primary-soft);
+    }
+
+    .bar-rect {
+      transition: opacity 0.14s ease, filter 0.14s ease;
+    }
+
+    .bar-group:hover .bar-rect {
+      filter: brightness(1.06);
+    }
+
+    /* Secondary Analytics */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 385px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .donut-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .donut-center-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .cat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .cat-row:hover {
+      background: var(--surface-muted);
+      border-color: var(--border);
+    }
+
+    .cat-row.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .cat-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .cat-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-name {
+      font-weight: 650;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cat-bar-track {
+      height: 6px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Business Toolbar & Monthly Report */
+    .biz-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .month-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .biz-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .report-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .report-stat {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 15px;
+    }
+
+    .report-stat span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .report-stat strong {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .report-stat small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .mini-panel {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      background: var(--surface-muted);
+    }
+
+    .mini-panel h3 {
+      margin: 0 0 11px;
+      font-size: 13px;
+      font-weight: 750;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 11px;
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th.num,
+    td.num {
+      text-align: right;
+    }
+
+    td {
+      padding: 11px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      transition: background 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    tbody tr.clickable-row {
+      cursor: pointer;
+    }
+
+    tbody tr.selected-row {
+      background: var(--primary-soft);
+    }
+
+    tfoot td {
+      padding: 11px 11px;
+      font-weight: 700;
+      background: var(--surface-muted);
+      border-top: 1px solid var(--border-strong);
+    }
+
+    tfoot tr.highlight-avg td {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .amount-inc {
+      color: var(--income-dark);
+      font-weight: 700;
+    }
+
+    .amount-exp {
+      color: var(--expense-dark);
+      font-weight: 700;
+    }
+
+    .desc-main {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .desc-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ref-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Filter Bar & Summary Strip */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 190px;
+    }
+
+    .search-box svg.ico {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .filter-search {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13px;
+    }
+
+    .filter-search:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 550;
+      margin-bottom: 12px;
+    }
+
+    .summary-strip-metrics {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .active-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .active-filter-chip button {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .table-empty {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    .table-empty p {
+      margin: 8px 0 14px;
+      font-size: 13px;
+    }
+
+    /* Tooltip & Toasts */
+    .tooltip {
+      position: fixed;
+      z-index: 95;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      box-shadow: var(--shadow-lg);
+      min-width: 210px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.1s ease, transform 0.1s ease;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tooltip-title {
+      font-weight: 750;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 3px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tooltip-row span:first-child {
+      color: #cbd5e1;
+    }
+
+    .tooltip-inc {
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .tooltip-exp {
+      color: #fda4af;
+      font-weight: 700;
+    }
+
+    .tooltip-blue {
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideIn 0.2s ease;
+    }
+
+    .toast.success {
+      background: linear-gradient(135deg, #065f46, #059669);
+    }
+
+    .toast.error {
+      background: linear-gradient(135deg, #9f1239, #e11d48);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .kbd-hint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace-grid,
+      .analytics-grid,
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-card {
+        position: static;
+      }
+
+      .report-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+
+      .kpi-grid,
+      .report-kpi-grid,
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 14px 14px 44px;
+      }
+
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+
+      .nav-pills {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .nav-pill {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    /* Print Monthly Business Report */
+    @media print {
+      body {
+        background: #fff !important;
+        background-image: none !important;
+        color: #000 !important;
+      }
+
+      .topbar,
+      #personalView,
+      #bizFormCard,
+      .biz-toolbar-actions,
+      .filter-bar,
+      .no-print,
+      .toast-container,
+      .tooltip,
+      #offlineBanner,
+      .welcome-actions {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card,
+      .kpi-card,
+      .biz-toolbar {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db;
+        break-inside: avoid;
+      }
+
+      .kpi-card.hero {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+      }
+
+      .kpi-card.hero .kpi-label,
+      .kpi-card.hero .kpi-value,
+      .kpi-card.hero .kpi-meta,
+      .kpi-card.hero .badge {
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Sticky Glass Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg class="ico ico-lg" viewBox="0 0 24 24">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+        </div>
+        <div>
+          <h1>LedgerFlow</h1>
+          <p>Personal &amp; Business Finance</p>
+        </div>
+      </div>
+
+      <nav class="nav-pills" role="tablist" aria-label="Workspace sections">
+        <button id="tabPersonalBtn" class="nav-pill active" type="button" role="tab" aria-selected="true"
+          aria-controls="personalView">
+          <svg class="ico" viewBox="0 0 24 24">
+            <path
+              d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+          </svg>
+          Personal Ledger
+        </button>
+        <button id="tabBusinessBtn" class="nav-pill" type="button" role="tab" aria-selected="false"
+          aria-controls="businessView">
+          <svg class="ico" viewBox="0 0 24 24">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+          </svg>
+          Business Orders
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="statusPill" class="status-pill" title="Live REST API & SSE connection">
+          <span class="status-dot"></span>
+          <span id="statusText">Connecting…</span>
+        </span>
+
+        <select id="currencySelect" class="select-compact" aria-label="Currency">
+          <option value="USD">USD ($)</option>
+          <option value="LKR">LKR (Rs)</option>
+          <option value="INR">INR (₹)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+
+        <!-- Combined Export Dropdown -->
+        <div id="exportDropdown" class="dropdown">
+          <button id="exportMenuBtn" class="btn btn-primary" type="button" aria-haspopup="menu" aria-expanded="false">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Export CSV
+            <svg class="ico ico-sm" viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="dropdown-menu" role="menu">
+            <button id="expAllCsvBtn" class="dropdown-item" type="button" role="menuitem">
+              <span class="di-icon"><svg class="ico" viewBox="0 0 24 24">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg></span>
+              <span>
+                <strong>Combined CSV (Both Ledgers)</strong>
+                <small>Personal &amp; Business sections + totals in one CSV</small>
+              </span>
+            </button>
+            <button id="expBundleZipBtn" class="dropdown-item exp" type="button" role="menuitem">
+              <span class="di-icon"><svg class="ico" viewBox="0 0 24 24">
+                  <path d="M21 8v13H3V8" />
+                  <path d="M1 3h22v5H1z" />
+                  <path d="M10 12h4" />
+                </svg></span>
+              <span>
+                <strong>Separate CSV Files (.zip)</strong>
+                <small>personal.csv, business.csv &amp; monthly-summary.csv</small>
+              </span>
+            </button>
+            <div class="dropdown-sep"></div>
+            <button id="expPersonalCsvBtn" class="dropdown-item inc" type="button" role="menuitem">
+              <span class="di-icon"><svg class="ico" viewBox="0 0 24 24">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg></span>
+              <span>
+                <strong>Personal Ledger CSV only</strong>
+                <small>Current filtered personal records</small>
+              </span>
+            </button>
+            <button id="expBusinessCsvBtn" class="dropdown-item inc" type="button" role="menuitem">
+              <span class="di-icon"><svg class="ico" viewBox="0 0 24 24">
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                </svg></span>
+              <span>
+                <strong>Business Orders CSV only</strong>
+                <small>All daily orders &amp; expenses</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <button id="themeToggleBtn" class="btn btn-icon" type="button" title="Switch Light / Dark theme"
+          aria-label="Toggle theme">
+          <svg id="themeIconSun" class="ico" viewBox="0 0 24 24" style="display:none;">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="themeIconMoon" class="ico" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="offlineBanner" class="offline-banner" role="alert">
+      <div><strong>Backend REST API unreachable.</strong> Start the server with <code>python3 server.py</code> from your
+        workspace folder.</div>
+      <button id="retryConnBtn" class="btn btn-sm" type="button">Retry Connection</button>
+    </div>
+
+    <!-- ==================== PERSONAL LEDGER TAB ==================== -->
+    <div id="personalView" class="tab-view" role="tabpanel" aria-labelledby="tabPersonalBtn">
+      <div class="welcome-row">
+        <div>
+          <h2 id="greetingTitle">Good afternoon</h2>
+          <p id="greetingSubtitle">Track personal income, expenses, and automatic monthly averages in real time.</p>
+        </div>
+        <div class="welcome-actions">
+          <button id="seedBtn" class="btn btn-sm" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24">
+              <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z" />
+            </svg>
+            Load Sample Data
+          </button>
+          <button id="clearBtn" class="btn btn-danger-ghost btn-sm" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14H6L5 6" />
+              <path d="M10 11v6M14 11v6" />
+            </svg>
+            Clear Personal
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <section class="kpi-grid" aria-label="Personal financial summary">
+        <div class="kpi-card hero">
+          <div class="kpi-top">
+            <span class="kpi-label">Net Balance</span>
+            <span id="savingsRateBadge" class="badge">0% saved</span>
+          </div>
+          <div id="kpiBalance" class="kpi-value tabular">$0.00</div>
+          <div class="hero-meter">
+            <div id="heroSavingsFill" class="hero-meter-fill" style="width:0%"></div>
+          </div>
+          <div class="kpi-meta"><span id="kpiMonthsSpan">Across 0 months</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Income</span>
+            <span class="kpi-icon-circle inc"><svg class="ico" viewBox="0 0 24 24">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                <polyline points="17 6 23 6 23 12" />
+              </svg></span>
+          </div>
+          <div id="kpiIncome" class="kpi-value pos tabular">$0.00</div>
+          <div class="kpi-meta"><span id="kpiIncomeCount">0 records recorded</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Expenses</span>
+            <span class="kpi-icon-circle exp"><svg class="ico" viewBox="0 0 24 24">
+                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" />
+                <polyline points="17 18 23 18 23 12" />
+              </svg></span>
+          </div>
+          <div id="kpiExpense" class="kpi-value neg tabular">$0.00</div>
+          <div class="kpi-meta"><span id="kpiExpenseCount">0 records recorded</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Monthly Averages</span>
+            <span id="avgBasisBadge" class="badge badge-blue">0 mo</span>
+          </div>
+          <div class="avg-mini-grid">
+            <div class="avg-mini-item"><span>Avg Income / mo</span><strong id="kpiAvgIncome"
+                class="tabular amount-inc">$0.00</strong></div>
+            <div class="avg-mini-item"><span>Avg Expense / mo</span><strong id="kpiAvgExpense"
+                class="tabular amount-exp">$0.00</strong></div>
+          </div>
+          <div class="kpi-meta"><span>Avg Net / mo: <strong id="kpiAvgNet" class="tabular">$0.00</strong></span></div>
+        </div>
+      </section>
+
+      <!-- Form + Real-time Charts -->
+      <section class="workspace-grid">
+        <aside id="formCard" class="card form-card" aria-label="Add or edit personal record">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div>
+              <h2 id="formHeading" class="card-title">Record Transaction</h2>
+              <p id="formSubheading" class="card-subtitle">Saved instantly to your REST API backend</p>
+            </div>
+            <span id="editingBadge" class="badge badge-blue" style="display:none;">Editing</span>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Record type">
+            <button id="typeExpenseBtn" type="button" class="active expense">− Expense</button>
+            <button id="typeIncomeBtn" type="button" class="income">+ Income</button>
+          </div>
+
+          <form id="recordForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label" for="inputDate">Date</label>
+                <input id="inputDate" class="field-input" type="date" required />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="inputAmount">Amount (<span id="amountCurrencyLabel">$</span>)</label>
+                <input id="inputAmount" class="field-input tabular" type="number" step="0.01" min="0.01"
+                  placeholder="0.00" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="inputCategory">Category</label>
+              <input id="inputCategory" class="field-input" type="text" maxlength="60"
+                placeholder="e.g., Groceries, Salary" list="categoryDatalist" required />
+              <datalist id="categoryDatalist"></datalist>
+              <div id="categoryChips" class="chip-row"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="inputDescription">What was it incurred for?</label>
+              <input id="inputDescription" class="field-input" type="text" maxlength="240"
+                placeholder="e.g., Weekly supermarket run, Freelance invoice" required />
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="inputNotes">Notes <span
+                  style="font-weight:400;color:var(--text-muted);">(optional)</span></label>
+              <input id="inputNotes" class="field-input" type="text" maxlength="500"
+                placeholder="Receipt ref, card used, etc." />
+            </div>
+
+            <div id="formError" class="form-error" role="alert"></div>
+
+            <div class="form-actions">
+              <button id="submitBtn" type="submit" class="btn btn-expense btn-submit">Record Expense</button>
+              <button id="cancelEditBtn" type="button" class="btn" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </aside>
+
+        <div class="charts-stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Monthly Income vs Expenses</h2>
+                <p class="card-subtitle">Real-time graph · Click any month bar to filter breakdown &amp; ledger below
+                </p>
+              </div>
+              <div class="chart-controls">
+                <label
+                  style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);cursor:pointer;font-weight:600;">
+                  <input id="toggleAvgLines" type="checkbox" checked /> Avg lines
+                </label>
+                <span id="chartMonthFilterChip" class="active-filter-chip" style="display:none;">
+                  <span id="chartMonthFilterLabel"></span>
+                  <button id="clearChartMonthBtn" type="button" aria-label="Clear month filter">×</button>
+                </span>
+              </div>
+            </div>
+            <div id="barChartContainer" class="chart-wrap"></div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Income</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#f43f5e;"></span>Expenses</span>
+              <span class="legend-item"><span class="legend-line" style="border-top-color:#059669;"></span>Avg Income /
+                mo</span>
+              <span class="legend-item"><span class="legend-line" style="border-top-color:#e11d48;"></span>Avg Expense /
+                mo</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 id="trendChartTitle" class="card-title">Running Balance Trend</h2>
+                <p id="trendChartSubtitle" class="card-subtitle">Cumulative balance after each month closes</p>
+              </div>
+              <div class="tab-group" role="tablist">
+                <button id="trendTabBalance" type="button" class="tab-btn active">Running Balance</button>
+                <button id="trendTabNetAvg" type="button" class="tab-btn">Net vs Avg</button>
+              </div>
+            </div>
+            <div id="lineChartContainer" class="chart-wrap compact"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Category Breakdown + Monthly Averages Table -->
+      <section class="analytics-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Category Breakdown</h2>
+              <p id="catSubtitle" class="card-subtitle">All recorded months</p>
+            </div>
+            <div class="tab-group">
+              <button id="catTabExpense" type="button" class="tab-btn active">Expenses</button>
+              <button id="catTabIncome" type="button" class="tab-btn">Income</button>
+            </div>
+          </div>
+          <div class="donut-layout">
+            <div id="donutContainer" class="donut-center-wrap"></div>
+            <div id="categoryList" class="cat-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Monthly Averages &amp; Balances</h2>
+              <p class="card-subtitle">Averages recalculate automatically as each month completes</p>
+            </div>
+            <span id="completedMonthPill" class="badge badge-blue">0 completed mo</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Status</th>
+                  <th class="num">Income</th>
+                  <th class="num">Expenses</th>
+                  <th class="num">Net</th>
+                  <th class="num">Running Bal</th>
+                  <th class="num">Avg Inc</th>
+                  <th class="num">Avg Exp</th>
+                  <th class="num">Avg Net</th>
+                  <th class="num">Recs</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyTableBody"></tbody>
+              <tfoot id="monthlyTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Personal Records Ledger -->
+      <section class="card" aria-label="Personal transaction records">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Personal Records Ledger</h2>
+            <p class="card-subtitle">View every income &amp; expense by date, category, and purpose · Press <span
+                class="kbd-hint">/</span> to search</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="ico" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="searchInput" class="filter-search" type="search"
+              placeholder="Search what it was incurred for, category, or notes…" />
+          </div>
+          <select id="filterMonth" class="select-compact" aria-label="Filter by month">
+            <option value="">All months</option>
+          </select>
+          <select id="filterType" class="select-compact" aria-label="Filter by type">
+            <option value="">All types</option>
+            <option value="income">Income only</option>
+            <option value="expense">Expenses only</option>
+          </select>
+          <select id="filterCategory" class="select-compact" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+          <select id="sortSelect" class="select-compact" aria-label="Sort records">
+            <option value="date_desc">Newest first</option>
+            <option value="date_asc">Oldest first</option>
+            <option value="amount_desc">Highest amount</option>
+            <option value="amount_asc">Lowest amount</option>
+          </select>
+          <button id="clearFiltersBtn" class="btn btn-sm" type="button">Reset</button>
+        </div>
+        <div class="summary-strip">
+          <span id="filteredCountText" class="tabular">Showing 0 records</span>
+          <div class="summary-strip-metrics tabular">
+            <span>Income: <strong id="filteredIncome" class="amount-inc">$0.00</strong></span>
+            <span>Expenses: <strong id="filteredExpense" class="amount-exp">$0.00</strong></span>
+            <span>Net: <strong id="filteredNet">$0.00</strong></span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Incurred For / Description</th>
+                <th class="num">Amount</th>
+                <th class="num" style="width:118px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== BUSINESS ORDERS TAB ==================== -->
+    <div id="businessView" class="tab-view" role="tabpanel" aria-labelledby="tabBusinessBtn" hidden>
+      <div class="biz-toolbar">
+        <div class="month-nav">
+          <span style="font-size:13px;font-weight:750;display:inline-flex;align-items:center;gap:6px;">
+            <svg class="ico" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Report Month
+          </span>
+          <button id="bizPrevMonthBtn" class="btn btn-sm" type="button">‹ Prev</button>
+          <select id="bizMonthSelect" class="select-compact" aria-label="Select business report month"></select>
+          <button id="bizNextMonthBtn" class="btn btn-sm" type="button">Next ›</button>
+          <span id="bizMonthStatusBadge" class="badge badge-neutral">Current</span>
+        </div>
+        <div class="biz-toolbar-actions">
+          <button id="bizSeedBtn" class="btn btn-sm" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24">
+              <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z" />
+            </svg>
+            Sample Orders
+          </button>
+          <button id="bizExportMonthBtn" class="btn btn-sm" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Month CSV
+          </button>
+          <button id="bizPrintBtn" class="btn btn-primary btn-sm" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Print Report
+          </button>
+          <button id="bizClearBtn" class="btn btn-danger-ghost btn-sm" type="button">Clear Business</button>
+        </div>
+      </div>
+
+      <!-- Business KPI Cards -->
+      <section class="kpi-grid" aria-label="Business monthly summary">
+        <div class="kpi-card hero biz-hero">
+          <div class="kpi-top">
+            <span class="kpi-label">Monthly Net Profit</span>
+            <span id="bizMarginBadge" class="badge">0% margin</span>
+          </div>
+          <div id="bizKpiProfit" class="kpi-value tabular">$0.00</div>
+          <div class="hero-meter">
+            <div id="bizMarginFill" class="hero-meter-fill" style="width:0%"></div>
+          </div>
+          <div class="kpi-meta"><span id="bizKpiProfitMeta">Selected month</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Order Income</span>
+            <span id="bizOrdersCountBadge" class="badge badge-income">0 orders</span>
+          </div>
+          <div id="bizKpiIncome" class="kpi-value pos tabular">$0.00</div>
+          <div class="kpi-meta"><span id="bizKpiAvgOrder">Avg order: $0.00</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Order Expenses</span>
+            <span id="bizExpCountBadge" class="badge badge-expense">0 entries</span>
+          </div>
+          <div id="bizKpiExpense" class="kpi-value neg tabular">$0.00</div>
+          <div class="kpi-meta"><span id="bizKpiAvgDailyExp">Avg / active day: $0.00</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Monthly Averages</span>
+            <span id="bizAvgBasisBadge" class="badge badge-blue">0 mo</span>
+          </div>
+          <div class="avg-mini-grid">
+            <div class="avg-mini-item"><span>Avg Income / mo</span><strong id="bizKpiAvgInc"
+                class="tabular amount-inc">$0.00</strong></div>
+            <div class="avg-mini-item"><span>Avg Expense / mo</span><strong id="bizKpiAvgExp"
+                class="tabular amount-exp">$0.00</strong></div>
+          </div>
+          <div class="kpi-meta"><span>Avg Profit / mo: <strong id="bizKpiAvgProfit"
+                class="tabular">$0.00</strong></span></div>
+        </div>
+      </section>
+
+      <!-- Daily Order Form + Charts -->
+      <section class="workspace-grid">
+        <aside id="bizFormCard" class="card form-card" aria-label="Add or edit business order">
+          <div class="card-header" style="margin-bottom:12px;">
+            <div>
+              <h2 id="bizFormHeading" class="card-title">Record Daily Order</h2>
+              <p id="bizFormSubheading" class="card-subtitle">Tracked separately from personal records</p>
+            </div>
+            <span id="bizEditingBadge" class="badge badge-blue" style="display:none;">Editing</span>
+          </div>
+
+          <div class="segmented" role="group">
+            <button id="bizTypeIncomeBtn" type="button" class="active income">+ Order Income</button>
+            <button id="bizTypeExpenseBtn" type="button" class="expense">− Order Expense</button>
+          </div>
+
+          <form id="bizOrderForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label" for="bizInputDate">Date</label>
+                <input id="bizInputDate" class="field-input" type="date" required />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="bizInputAmount">Amount (<span id="bizCurrencyLabel">$</span>)</label>
+                <input id="bizInputAmount" class="field-input tabular" type="number" step="0.01" min="0.01"
+                  placeholder="0.00" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label" for="bizInputRef">Order / Bill Ref</label>
+                <input id="bizInputRef" class="field-input" type="text" maxlength="40" placeholder="ORD-1042" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="bizInputPayment">Payment Method</label>
+                <select id="bizInputPayment" class="field-input">
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Card">Card</option>
+                  <option value="Online">Online</option>
+                  <option value="Credit">Credit</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label id="bizPartyLabel" class="field-label" for="bizInputParty">Customer Name <span
+                  style="font-weight:400;color:var(--text-muted);">(opt)</span></label>
+              <input id="bizInputParty" class="field-input" type="text" maxlength="100"
+                placeholder="e.g., Harbor Cafe / Walk-in" />
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="bizInputCategory">Category</label>
+              <input id="bizInputCategory" class="field-input" type="text" maxlength="60"
+                placeholder="e.g., Product Order, Packaging" list="bizCategoryDatalist" required />
+              <datalist id="bizCategoryDatalist"></datalist>
+              <div id="bizCategoryChips" class="chip-row"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="bizInputDescription">Order Details / Expense Purpose</label>
+              <input id="bizInputDescription" class="field-input" type="text" maxlength="240"
+                placeholder="e.g., 20 gift boxes delivered, Cartons" required />
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="bizInputNotes">Notes <span
+                  style="font-weight:400;color:var(--text-muted);">(opt)</span></label>
+              <input id="bizInputNotes" class="field-input" type="text" maxlength="500"
+                placeholder="Delivery status, invoice note, etc." />
+            </div>
+
+            <div id="bizFormError" class="form-error" role="alert"></div>
+
+            <div class="form-actions">
+              <button id="bizSubmitBtn" type="submit" class="btn btn-income btn-submit">Record Order Income</button>
+              <button id="bizCancelEditBtn" type="button" class="btn" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </aside>
+
+        <div class="charts-stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 id="bizDailyChartTitle" class="card-title">Daily Order Income vs Expenses</h2>
+                <p class="card-subtitle">Daily breakdown for the selected report month · Click a day bar to filter
+                  orders</p>
+              </div>
+              <span id="bizDateFilterChip" class="active-filter-chip" style="display:none;">
+                <span id="bizDateFilterLabel"></span>
+                <button id="bizClearDateBtn" type="button" aria-label="Clear day filter">×</button>
+              </span>
+            </div>
+            <div id="bizDailyChartContainer" class="chart-wrap"></div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Order
+                Income</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#f43f5e;"></span>Order
+                Expenses</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 id="bizTrendTitle" class="card-title">Daily Running Profit</h2>
+                <p id="bizTrendSubtitle" class="card-subtitle">Cumulative profit across active days in the selected
+                  month</p>
+              </div>
+              <div class="tab-group">
+                <button id="bizTrendDailyBtn" type="button" class="tab-btn active">Daily Profit</button>
+                <button id="bizTrendMonthlyBtn" type="button" class="tab-btn">Monthly Compare</button>
+              </div>
+            </div>
+            <div id="bizTrendChartContainer" class="chart-wrap compact"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monthly Business Report -->
+      <section class="card" aria-label="Monthly Business Report">
+        <div class="card-header">
+          <div>
+            <h2 id="bizReportHeading" class="card-title">Monthly Business Report</h2>
+            <p class="card-subtitle">Profit &amp; loss highlights, daily averages, payment methods, and top parties</p>
+          </div>
+          <span id="bizReportMonthLabel" class="badge badge-blue">—</span>
+        </div>
+
+        <div id="bizReportHighlights" class="report-kpi-grid"></div>
+
+        <div class="two-col-grid" style="margin-bottom:16px;">
+          <div class="mini-panel">
+            <h3><span>Order Income by Category</span><span id="bizRepIncCatTotal"
+                class="tabular amount-inc">$0.00</span></h3>
+            <div id="bizRepIncCats" class="cat-list"></div>
+          </div>
+          <div class="mini-panel">
+            <h3><span>Order Expenses by Category</span><span id="bizRepExpCatTotal"
+                class="tabular amount-exp">$0.00</span></h3>
+            <div id="bizRepExpCats" class="cat-list"></div>
+          </div>
+        </div>
+
+        <div class="two-col-grid" style="margin-bottom:16px;">
+          <div class="mini-panel">
+            <h3>Payment Methods</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th class="num">Income</th>
+                    <th class="num">Expenses</th>
+                    <th class="num">Net</th>
+                    <th class="num">Cnt</th>
+                  </tr>
+                </thead>
+                <tbody id="bizPayTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="mini-panel">
+            <h3>Top Customers &amp; Suppliers</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Party</th>
+                    <th>Role</th>
+                    <th class="num">Orders</th>
+                    <th class="num">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="bizPartiesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-panel">
+          <h3>All Months Profit &amp; Monthly Averages Summary</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Status</th>
+                  <th class="num">Orders</th>
+                  <th class="num">Income</th>
+                  <th class="num">Expenses</th>
+                  <th class="num">Net Profit</th>
+                  <th class="num">Margin</th>
+                  <th class="num">Avg Inc</th>
+                  <th class="num">Avg Exp</th>
+                  <th class="num">Avg Profit</th>
+                </tr>
+              </thead>
+              <tbody id="bizMonthlyTableBody"></tbody>
+              <tfoot id="bizMonthlyTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Business Daily Orders Ledger -->
+      <section id="bizOrdersCard" class="card" aria-label="Business daily orders ledger">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Daily Orders &amp; Expenses Ledger</h2>
+            <p class="card-subtitle">All business entries for the selected month · Click any day bar above to filter</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="ico" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="bizSearchInput" class="filter-search" type="search"
+              placeholder="Search order ref, customer, supplier, description…" />
+          </div>
+          <select id="bizFilterType" class="select-compact" aria-label="Filter business type">
+            <option value="">All types</option>
+            <option value="income">Order Income</option>
+            <option value="expense">Order Expenses</option>
+          </select>
+          <select id="bizFilterCategory" class="select-compact" aria-label="Filter business category">
+            <option value="">All categories</option>
+          </select>
+          <select id="bizSortSelect" class="select-compact" aria-label="Sort business orders">
+            <option value="date_desc">Newest first</option>
+            <option value="date_asc">Oldest first</option>
+            <option value="amount_desc">Highest amount</option>
+            <option value="amount_asc">Lowest amount</option>
+          </select>
+          <button id="bizResetFiltersBtn" class="btn btn-sm" type="button">Reset</button>
+        </div>
+        <div class="summary-strip">
+          <span id="bizFilteredCountText" class="tabular">Showing 0 entries</span>
+          <div class="summary-strip-metrics tabular">
+            <span>Income: <strong id="bizFilteredIncome" class="amount-inc">$0.00</strong></span>
+            <span>Expenses: <strong id="bizFilteredExpense" class="amount-exp">$0.00</strong></span>
+            <span>Profit: <strong id="bizFilteredProfit">$0.00</strong></span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Ref</th>
+                <th>Type</th>
+                <th>Customer / Vendor</th>
+                <th>Category</th>
+                <th>Order Details / Payment</th>
+                <th class="num">Amount</th>
+                <th class="num no-print" style="width:118px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bizOrdersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const API_BASE = location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+      const CURRENCIES = {
+        USD: { symbol: "$", locale: "en-US" },
+        LKR: { symbol: "Rs ", locale: "en-US" },
+        INR: { symbol: "₹", locale: "en-IN" },
+        EUR: { symbol: "€", locale: "en-IE" },
+        GBP: { symbol: "£", locale: "en-GB" },
+      };
+      const PRESET_CATEGORIES = {
+        expense: ["Housing", "Groceries", "Utilities", "Transport", "Dining", "Health", "Shopping", "Subscriptions", "Travel", "Education", "Other"],
+        income: ["Salary", "Freelance", "Business", "Investment", "Bonus", "Rental", "Refund", "Gift", "Other"],
+      };
+      const BIZ_PRESET_CATEGORIES = {
+        income: ["Product Order", "Service Order", "Wholesale", "Delivery Fee", "Custom Order", "Deposit", "Other"],
+        expense: ["Materials / Stock", "Supplier Payment", "Packaging", "Shipping / Delivery", "Labor", "Ads / Marketing", "Platform Fee", "Refund", "Utilities", "Other"],
+      };
+      const DONUT_PALETTE = ["#4f46e5", "#10b981", "#f59e0b", "#f43f5e", "#06b6d4", "#8b5cf6", "#ec4899", "#84cc16", "#f97316", "#64748b"];
+
+      function categoryIcon(cat) {
+        const c = String(cat || "").toLowerCase();
+        if (c.includes("salary") || c.includes("bonus")) return "💰";
+        if (c.includes("freelance") || c.includes("service")) return "💻";
+        if (c.includes("invest") || c.includes("deposit")) return "📈";
+        if (c.includes("rent") || c.includes("housing")) return "🏠";
+        if (c.includes("grocer")) return "🛒";
+        if (c.includes("dining") || c.includes("food") || c.includes("coffee")) return "🍽️";
+        if (c.includes("utilit") || c.includes("electric")) return "⚡";
+        if (c.includes("transport") || c.includes("fuel")) return "🚗";
+        if (c.includes("health") || c.includes("medical")) return "❤️";
+        if (c.includes("shop")) return "🛍️";
+        if (c.includes("subscr") || c.includes("platform")) return "🔄";
+        if (c.includes("travel")) return "✈️";
+        if (c.includes("educat")) return "📚";
+        if (c.includes("wholesale") || c.includes("material") || c.includes("stock")) return "🏭";
+        if (c.includes("packag")) return "📦";
+        if (c.includes("ship") || c.includes("deliver")) return "🚚";
+        if (c.includes("market") || c.includes("ad")) return "📣";
+        if (c.includes("labor")) return "👷";
+        if (c.includes("supplier")) return "🤝";
+        if (c.includes("refund")) return "↩️";
+        if (c.includes("gift")) return "🎁";
+        if (c.includes("order") || c.includes("product")) return "🧾";
+        return "🏷️";
+      }
+
+      const state = {
+        theme: localStorage.getItem("ledgerflow_theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+        activeTab: localStorage.getItem("ledgerflow_tab") || "personal",
+        currency: localStorage.getItem("ledgerflow_currency") || "USD",
+        formType: "expense",
+        editingId: null,
+        trendMode: "balance",
+        catType: "expense",
+        showAvgLines: true,
+        analytics: null,
+        records: [],
+        filters: { q: "", month: "", type: "", category: "", sort: "date_desc" },
+        pendingDeleteId: null,
+        searchTimer: null,
+        bizFormType: "income",
+        bizEditingId: null,
+        bizTrendMode: "daily",
+        bizSelectedMonth: "",
+        bizReport: null,
+        bizOrders: [],
+        bizFilters: { q: "", date: "", type: "", category: "", sort: "date_desc" },
+        bizPendingDeleteId: null,
+        bizSearchTimer: null,
+        sse: null,
+        sseConnected: false,
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        statusPill: $("statusPill"), statusText: $("statusText"), offlineBanner: $("offlineBanner"), retryConnBtn: $("retryConnBtn"),
+        currencySelect: $("currencySelect"), themeToggleBtn: $("themeToggleBtn"), themeIconSun: $("themeIconSun"), themeIconMoon: $("themeIconMoon"),
+        exportDropdown: $("exportDropdown"), exportMenuBtn: $("exportMenuBtn"),
+        expAllCsvBtn: $("expAllCsvBtn"), expBundleZipBtn: $("expBundleZipBtn"), expPersonalCsvBtn: $("expPersonalCsvBtn"), expBusinessCsvBtn: $("expBusinessCsvBtn"),
+        tabPersonalBtn: $("tabPersonalBtn"), tabBusinessBtn: $("tabBusinessBtn"), personalView: $("personalView"), businessView: $("businessView"),
+        greetingTitle: $("greetingTitle"), greetingSubtitle: $("greetingSubtitle"),
+        seedBtn: $("seedBtn"), clearBtn: $("clearBtn"),
+        kpiBalance: $("kpiBalance"), savingsRateBadge: $("savingsRateBadge"), heroSavingsFill: $("heroSavingsFill"), kpiMonthsSpan: $("kpiMonthsSpan"),
+        kpiIncome: $("kpiIncome"), kpiIncomeCount: $("kpiIncomeCount"), kpiExpense: $("kpiExpense"), kpiExpenseCount: $("kpiExpenseCount"),
+        avgBasisBadge: $("avgBasisBadge"), kpiAvgIncome: $("kpiAvgIncome"), kpiAvgExpense: $("kpiAvgExpense"), kpiAvgNet: $("kpiAvgNet"),
+        formCard: $("formCard"), formHeading: $("formHeading"), formSubheading: $("formSubheading"), editingBadge: $("editingBadge"),
+        typeExpenseBtn: $("typeExpenseBtn"), typeIncomeBtn: $("typeIncomeBtn"), recordForm: $("recordForm"),
+        inputDate: $("inputDate"), inputAmount: $("inputAmount"), amountCurrencyLabel: $("amountCurrencyLabel"),
+        inputCategory: $("inputCategory"), categoryDatalist: $("categoryDatalist"), categoryChips: $("categoryChips"),
+        inputDescription: $("inputDescription"), inputNotes: $("inputNotes"), formError: $("formError"), submitBtn: $("submitBtn"), cancelEditBtn: $("cancelEditBtn"),
+        toggleAvgLines: $("toggleAvgLines"), chartMonthFilterChip: $("chartMonthFilterChip"), chartMonthFilterLabel: $("chartMonthFilterLabel"), clearChartMonthBtn: $("clearChartMonthBtn"),
+        barChartContainer: $("barChartContainer"), trendChartTitle: $("trendChartTitle"), trendChartSubtitle: $("trendChartSubtitle"),
+        trendTabBalance: $("trendTabBalance"), trendTabNetAvg: $("trendTabNetAvg"), lineChartContainer: $("lineChartContainer"),
+        catSubtitle: $("catSubtitle"), catTabExpense: $("catTabExpense"), catTabIncome: $("catTabIncome"), donutContainer: $("donutContainer"), categoryList: $("categoryList"),
+        completedMonthPill: $("completedMonthPill"), monthlyTableBody: $("monthlyTableBody"), monthlyTableFoot: $("monthlyTableFoot"),
+        searchInput: $("searchInput"), filterMonth: $("filterMonth"), filterType: $("filterType"), filterCategory: $("filterCategory"), sortSelect: $("sortSelect"), clearFiltersBtn: $("clearFiltersBtn"),
+        filteredCountText: $("filteredCountText"), filteredIncome: $("filteredIncome"), filteredExpense: $("filteredExpense"), filteredNet: $("filteredNet"), recordsTableBody: $("recordsTableBody"),
+        // Business
+        bizPrevMonthBtn: $("bizPrevMonthBtn"), bizMonthSelect: $("bizMonthSelect"), bizNextMonthBtn: $("bizNextMonthBtn"), bizMonthStatusBadge: $("bizMonthStatusBadge"),
+        bizSeedBtn: $("bizSeedBtn"), bizExportMonthBtn: $("bizExportMonthBtn"), bizPrintBtn: $("bizPrintBtn"), bizClearBtn: $("bizClearBtn"),
+        bizMarginBadge: $("bizMarginBadge"), bizMarginFill: $("bizMarginFill"), bizKpiProfit: $("bizKpiProfit"), bizKpiProfitMeta: $("bizKpiProfitMeta"),
+        bizOrdersCountBadge: $("bizOrdersCountBadge"), bizKpiIncome: $("bizKpiIncome"), bizKpiAvgOrder: $("bizKpiAvgOrder"),
+        bizExpCountBadge: $("bizExpCountBadge"), bizKpiExpense: $("bizKpiExpense"), bizKpiAvgDailyExp: $("bizKpiAvgDailyExp"),
+        bizAvgBasisBadge: $("bizAvgBasisBadge"), bizKpiAvgInc: $("bizKpiAvgInc"), bizKpiAvgExp: $("bizKpiAvgExp"), bizKpiAvgProfit: $("bizKpiAvgProfit"),
+        bizFormCard: $("bizFormCard"), bizFormHeading: $("bizFormHeading"), bizFormSubheading: $("bizFormSubheading"), bizEditingBadge: $("bizEditingBadge"),
+        bizTypeIncomeBtn: $("bizTypeIncomeBtn"), bizTypeExpenseBtn: $("bizTypeExpenseBtn"), bizOrderForm: $("bizOrderForm"),
+        bizInputDate: $("bizInputDate"), bizInputAmount: $("bizInputAmount"), bizCurrencyLabel: $("bizCurrencyLabel"),
+        bizInputRef: $("bizInputRef"), bizInputPayment: $("bizInputPayment"), bizPartyLabel: $("bizPartyLabel"), bizInputParty: $("bizInputParty"),
+        bizInputCategory: $("bizInputCategory"), bizCategoryDatalist: $("bizCategoryDatalist"), bizCategoryChips: $("bizCategoryChips"),
+        bizInputDescription: $("bizInputDescription"), bizInputNotes: $("bizInputNotes"), bizFormError: $("bizFormError"), bizSubmitBtn: $("bizSubmitBtn"), bizCancelEditBtn: $("bizCancelEditBtn"),
+        bizDailyChartTitle: $("bizDailyChartTitle"), bizDateFilterChip: $("bizDateFilterChip"), bizDateFilterLabel: $("bizDateFilterLabel"), bizClearDateBtn: $("bizClearDateBtn"),
+        bizDailyChartContainer: $("bizDailyChartContainer"), bizTrendTitle: $("bizTrendTitle"), bizTrendSubtitle: $("bizTrendSubtitle"),
+        bizTrendDailyBtn: $("bizTrendDailyBtn"), bizTrendMonthlyBtn: $("bizTrendMonthlyBtn"), bizTrendChartContainer: $("bizTrendChartContainer"),
+        bizReportHeading: $("bizReportHeading"), bizReportMonthLabel: $("bizReportMonthLabel"), bizReportHighlights: $("bizReportHighlights"),
+        bizRepIncCatTotal: $("bizRepIncCatTotal"), bizRepIncCats: $("bizRepIncCats"), bizRepExpCatTotal: $("bizRepExpCatTotal"), bizRepExpCats: $("bizRepExpCats"),
+        bizPayTableBody: $("bizPayTableBody"), bizPartiesTableBody: $("bizPartiesTableBody"), bizMonthlyTableBody: $("bizMonthlyTableBody"), bizMonthlyTableFoot: $("bizMonthlyTableFoot"),
+        bizSearchInput: $("bizSearchInput"), bizFilterType: $("bizFilterType"), bizFilterCategory: $("bizFilterCategory"), bizSortSelect: $("bizSortSelect"), bizResetFiltersBtn: $("bizResetFiltersBtn"),
+        bizFilteredCountText: $("bizFilteredCountText"), bizFilteredIncome: $("bizFilteredIncome"), bizFilteredExpense: $("bizFilteredExpense"), bizFilteredProfit: $("bizFilteredProfit"), bizOrdersTableBody: $("bizOrdersTableBody"),
+        tooltip: $("tooltip"), toastContainer: $("toastContainer"),
+      };
+
+      /* Theme & Greeting */
+      function applyTheme(t) {
+        state.theme = t === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        localStorage.setItem("ledgerflow_theme", state.theme);
+        els.themeIconSun.style.display = state.theme === "dark" ? "block" : "none";
+        els.themeIconMoon.style.display = state.theme === "dark" ? "none" : "block";
+        if (state.analytics && state.activeTab === "personal") { renderBarChart(); renderLineChart(); renderCategoryBreakdown(); }
+        if (state.bizReport && state.activeTab === "business") { renderBizDailyChart(); renderBizTrendChart(); }
+      }
+
+      function updateGreeting() {
+        const h = new Date().getHours();
+        const greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+        const dateStr = new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+        els.greetingTitle.textContent = `${greet} 👋`;
+        els.greetingSubtitle.textContent = `${dateStr} · Real-time personal ledger & automatic monthly averages`;
+      }
+
+      /* Helpers */
+      function formatMoney(value, { signed = false } = {}) {
+        const cfg = CURRENCIES[state.currency] || CURRENCIES.USD;
+        const num = Number(value) || 0;
+        const formatted = Math.abs(num).toLocaleString(cfg.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (num < 0) return `−${cfg.symbol}${formatted}`;
+        if (signed && num > 0) return `+${cfg.symbol}${formatted}`;
+        return `${cfg.symbol}${formatted}`;
+      }
+      function formatCompact(value) {
+        const cfg = CURRENCIES[state.currency] || CURRENCIES.USD;
+        const num = Number(value) || 0;
+        const abs = Math.abs(num);
+        const out = abs >= 1e6 ? `${(abs / 1e6).toFixed(1)}M` : abs >= 1e3 ? `${(abs / 1e3).toFixed(1)}k` : abs.toFixed(0);
+        return `${num < 0 ? "−" : ""}${cfg.symbol}${out}`;
+      }
+      function escapeHtml(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function niceMax(val) {
+        if (val <= 0) return 100;
+        const exp = Math.floor(Math.log10(val));
+        const frac = val / Math.pow(10, exp);
+        const nice = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 2.5 ? 2.5 : frac <= 5 ? 5 : 10;
+        return nice * Math.pow(10, exp);
+      }
+      function shiftMonth(ym, delta) {
+        let [y, m] = ym.split("-").map(Number);
+        m += delta;
+        while (m <= 0) { m += 12; y -= 1; }
+        while (m > 12) { m -= 12; y += 1; }
+        return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}`;
+      }
+      function toast(msg, kind = "info") {
+        const div = document.createElement("div");
+        div.className = `toast ${kind}`;
+        div.textContent = msg;
+        els.toastContainer.appendChild(div);
+        setTimeout(() => { div.style.opacity = "0"; div.style.transition = "opacity .25s"; setTimeout(() => div.remove(), 260); }, 2900);
+      }
+      function setConnectionStatus(mode) {
+        els.statusPill.classList.remove("live", "offline");
+        if (mode === "live") { els.statusPill.classList.add("live"); els.statusText.textContent = "Live"; els.offlineBanner.classList.remove("show"); state.sseConnected = true; }
+        else if (mode === "offline") { els.statusPill.classList.add("offline"); els.statusText.textContent = "Offline"; els.offlineBanner.classList.add("show"); state.sseConnected = false; }
+        else { els.statusText.textContent = "Connecting…"; state.sseConnected = false; }
+      }
+      function showTooltip(ev, html) { els.tooltip.innerHTML = html; els.tooltip.classList.add("visible"); positionTooltip(ev); }
+      function positionTooltip(ev) {
+        const pad = 14, r = els.tooltip.getBoundingClientRect();
+        let x = ev.clientX + pad, y = ev.clientY + pad;
+        if (x + r.width > window.innerWidth - 10) x = ev.clientX - r.width - pad;
+        if (y + r.height > window.innerHeight - 10) y = ev.clientY - r.height - pad;
+        els.tooltip.style.left = `${Math.max(8, x)}px`;
+        els.tooltip.style.top = `${Math.max(8, y)}px`;
+      }
+      function hideTooltip() { els.tooltip.classList.remove("visible"); }
+      function triggerDownload(url, msg) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        closeExportMenu();
+        if (msg) toast(msg, "success");
+      }
+      function closeExportMenu() {
+        els.exportDropdown.classList.remove("open");
+        els.exportMenuBtn.setAttribute("aria-expanded", "false");
+      }
+
+      /* API & SSE */
+      async function apiFetch(path, options = {}) {
+        const res = await fetch(`${API_BASE}${path}`, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch { }
+        if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
+        return data;
+      }
+
+      async function refreshAll() {
+        try {
+          const ap = new URLSearchParams();
+          if (state.filters.month) ap.set("month", state.filters.month);
+          const rp = new URLSearchParams();
+          Object.entries(state.filters).forEach(([k, v]) => { if (v) rp.set(k, v); });
+          const [analytics, recResp] = await Promise.all([apiFetch(`/api/analytics?${ap}`), apiFetch(`/api/records?${rp}`)]);
+          state.analytics = analytics;
+          state.records = recResp.records || [];
+          if (state.sseConnected) setConnectionStatus("live"); else els.offlineBanner.classList.remove("show");
+          renderAll();
+        } catch (err) { setConnectionStatus("offline"); console.error(err); }
+      }
+
+      async function refreshBusiness() {
+        try {
+          const rp = new URLSearchParams();
+          if (state.bizSelectedMonth) rp.set("month", state.bizSelectedMonth);
+          const report = await apiFetch(`/api/business/report?${rp}`);
+          state.bizReport = report;
+          if (!state.bizSelectedMonth) state.bizSelectedMonth = report.selected_month;
+          const op = new URLSearchParams();
+          if (report.selected_month) op.set("month", report.selected_month);
+          Object.entries(state.bizFilters).forEach(([k, v]) => { if (v) op.set(k, v); });
+          const ordResp = await apiFetch(`/api/business/orders?${op}`);
+          state.bizOrders = ordResp.orders || [];
+          if (state.sseConnected) setConnectionStatus("live"); else els.offlineBanner.classList.remove("show");
+          renderBusinessAll();
+        } catch (err) { setConnectionStatus("offline"); console.error(err); }
+      }
+
+      function switchTab(tab) {
+        const isBiz = tab === "business";
+        state.activeTab = isBiz ? "business" : "personal";
+        localStorage.setItem("ledgerflow_tab", state.activeTab);
+        if (location.hash !== `#${state.activeTab}`) history.replaceState(null, "", `#${state.activeTab}`);
+        els.tabPersonalBtn.classList.toggle("active", !isBiz);
+        els.tabPersonalBtn.setAttribute("aria-selected", String(!isBiz));
+        els.tabBusinessBtn.classList.toggle("active", isBiz);
+        els.tabBusinessBtn.setAttribute("aria-selected", String(isBiz));
+        els.personalView.hidden = isBiz;
+        els.businessView.hidden = !isBiz;
+        hideTooltip();
+        closeExportMenu();
+        if (isBiz) refreshBusiness(); else refreshAll();
+      }
+
+      function connectSSE() {
+        if (state.sse) { try { state.sse.close(); } catch { } }
+        try {
+          const es = new EventSource(`${API_BASE}/api/events`);
+          state.sse = es;
+          es.addEventListener("connected", () => setConnectionStatus("live"));
+          es.addEventListener("data_changed", (ev) => {
+            let scope = "personal";
+            try { if (JSON.parse(ev.data || "{}").scope === "business") scope = "business"; } catch { }
+            if (scope === "business") refreshBusiness(); else refreshAll();
+          });
+          es.onerror = () => setConnectionStatus(es.readyState === EventSource.CLOSED ? "offline" : "connecting");
+        } catch { setConnectionStatus("offline"); }
+      }
+
+      /* Chart SVG Theme Helpers */
+      function chartDefs() {
+        return `<defs>
+          <linearGradient id="incGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+          <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></linearGradient>
+          <linearGradient id="balArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.28"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0.01"/></linearGradient>
+          <linearGradient id="bizArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.26"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.01"/></linearGradient>
+        </defs>`;
+      }
+      function gridColor() { return state.theme === "dark" ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.06)"; }
+      function axisColor() { return state.theme === "dark" ? "#94a3b8" : "#64748b"; }
+      function labelColor() { return state.theme === "dark" ? "#cbd5e1" : "#334155"; }
+
+      /* ==================== PERSONAL RENDERING ==================== */
+      function renderCurrencyUI() {
+        const sym = (CURRENCIES[state.currency] || CURRENCIES.USD).symbol.trim();
+        els.currencySelect.value = state.currency;
+        els.amountCurrencyLabel.textContent = sym;
+        els.bizCurrencyLabel.textContent = sym;
+      }
+
+      function renderCategorySuggestions() {
+        const t = state.formType;
+        const known = (state.analytics && state.analytics.known_categories && state.analytics.known_categories[t]) || [];
+        const merged = Array.from(new Set([...known, ...PRESET_CATEGORIES[t]]));
+        els.categoryDatalist.innerHTML = merged.map((c) => `<option value="${escapeHtml(c)}"></option>`).join("");
+        const curr = els.inputCategory.value.trim().toLowerCase();
+        els.categoryChips.innerHTML = merged.slice(0, 8).map((c) =>
+          `<button type="button" class="cat-chip${curr === c.toLowerCase() ? " selected" : ""}" data-cat="${escapeHtml(c)}">${categoryIcon(c)} ${escapeHtml(c)}</button>`
+        ).join("");
+      }
+
+      function setFormType(t) {
+        state.formType = t;
+        els.typeExpenseBtn.classList.toggle("active", t === "expense");
+        els.typeIncomeBtn.classList.toggle("active", t === "income");
+        els.submitBtn.textContent = state.editingId !== null ? "Save Changes" : (t === "income" ? "Record Income" : "Record Expense");
+        els.submitBtn.className = `btn btn-submit ${t === "income" ? "btn-income" : "btn-expense"}`;
+        renderCategorySuggestions();
+      }
+
+      function resetForm() {
+        state.editingId = null;
+        els.formCard.classList.remove("editing");
+        els.editingBadge.style.display = "none";
+        els.cancelEditBtn.style.display = "none";
+        els.formHeading.textContent = "Record Transaction";
+        els.formSubheading.textContent = "Saved instantly to your REST API backend";
+        els.inputDate.value = todayISO();
+        els.inputAmount.value = "";
+        els.inputCategory.value = "";
+        els.inputDescription.value = "";
+        els.inputNotes.value = "";
+        els.formError.classList.remove("show");
+        setFormType(state.formType);
+      }
+
+      function startEditRecord(rec) {
+        state.editingId = rec.id;
+        els.formCard.classList.add("editing");
+        els.editingBadge.style.display = "inline-flex";
+        els.cancelEditBtn.style.display = "inline-flex";
+        els.formHeading.textContent = `Edit Record #${rec.id}`;
+        els.formSubheading.textContent = "Changes update all graphs immediately";
+        els.inputDate.value = rec.date;
+        els.inputAmount.value = rec.amount;
+        els.inputCategory.value = rec.category;
+        els.inputDescription.value = rec.description;
+        els.inputNotes.value = rec.notes || "";
+        els.formError.classList.remove("show");
+        setFormType(rec.type);
+        els.formCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        els.inputAmount.focus();
+      }
+
+      function renderAll() {
+        if (!state.analytics) return;
+        renderCurrencyUI();
+        renderKPIs();
+        renderFilterOptions();
+        renderCategorySuggestions();
+        renderBarChart();
+        renderLineChart();
+        renderCategoryBreakdown();
+        renderMonthlyTable();
+        renderRecordsTable();
+      }
+
+      function renderKPIs() {
+        const o = state.analytics.overall, c = state.analytics.completed_averages;
+        els.kpiBalance.textContent = formatMoney(o.net_balance, { signed: o.net_balance > 0 });
+        els.savingsRateBadge.textContent = o.total_income > 0 ? `${o.savings_rate.toFixed(1)}% saved` : "No income yet";
+        const pct = Math.max(0, Math.min(100, Math.abs(o.savings_rate)));
+        els.heroSavingsFill.style.width = `${o.total_income > 0 ? pct : 0}%`;
+        els.heroSavingsFill.classList.toggle("neg", o.savings_rate < 0);
+        els.kpiMonthsSpan.textContent = o.month_count === 1 ? "Across 1 recorded month" : `Across ${o.month_count} recorded months`;
+        els.kpiIncome.textContent = formatMoney(o.total_income);
+        els.kpiExpense.textContent = formatMoney(o.total_expense);
+        const ic = state.analytics.categories.income.reduce((s, r) => s + r.count, 0);
+        const ec = state.analytics.categories.expense.reduce((s, r) => s + r.count, 0);
+        els.kpiIncomeCount.textContent = state.filters.month ? `${o.record_count} total ledger records` : `${ic} income ${ic === 1 ? "record" : "records"}`;
+        els.kpiExpenseCount.textContent = state.filters.month ? `${o.record_count} total ledger records` : `${ec} expense ${ec === 1 ? "record" : "records"}`;
+        if (c.month_count > 0) { els.avgBasisBadge.textContent = `${c.month_count} completed mo`; els.avgBasisBadge.className = "badge badge-blue"; }
+        else if (o.month_count > 0) { els.avgBasisBadge.textContent = `${o.month_count} active mo`; els.avgBasisBadge.className = "badge badge-amber"; }
+        else { els.avgBasisBadge.textContent = "0 mo"; els.avgBasisBadge.className = "badge badge-neutral"; }
+        els.kpiAvgIncome.textContent = formatMoney(c.primary_avg_income);
+        els.kpiAvgExpense.textContent = formatMoney(c.primary_avg_expense);
+        els.kpiAvgNet.textContent = formatMoney(c.primary_avg_net, { signed: true });
+        els.kpiAvgNet.className = `tabular ${c.primary_avg_net >= 0 ? "amount-inc" : "amount-exp"}`;
+      }
+
+      function renderFilterOptions() {
+        const monthly = state.analytics.monthly || [];
+        els.filterMonth.innerHTML = `<option value="">All months</option>` + monthly.slice().reverse().map((m) =>
+          `<option value="${m.month}"${m.month === state.filters.month ? " selected" : ""}>${escapeHtml(m.label)}${m.is_complete ? "" : " (current)"}</option>`
+        ).join("");
+        const k = state.analytics.known_categories || { income: [], expense: [] };
+        const cats = Array.from(new Set([...k.income, ...k.expense])).sort((a, b) => a.localeCompare(b));
+        els.filterCategory.innerHTML = `<option value="">All categories</option>` + cats.map((c) =>
+          `<option value="${escapeHtml(c)}"${c === state.filters.category ? " selected" : ""}>${escapeHtml(c)}</option>`
+        ).join("");
+        if (state.filters.month) {
+          const found = monthly.find((m) => m.month === state.filters.month);
+          els.chartMonthFilterLabel.textContent = found ? found.label : state.filters.month;
+          els.chartMonthFilterChip.style.display = "inline-flex";
+          els.catSubtitle.textContent = `Filtered to ${found ? found.label : state.filters.month}`;
+        } else {
+          els.chartMonthFilterChip.style.display = "none";
+          els.catSubtitle.textContent = "All recorded months";
+        }
+      }
+
+      function renderBarChart() {
+        const monthly = state.analytics.monthly || [];
+        if (!monthly.length) {
+          els.barChartContainer.innerHTML = `<div class="chart-empty"><div class="empty-icon"><svg class="ico ico-lg" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><p><strong>No monthly records yet.</strong><br/>Add an income or expense record or load sample data to see gradient charts &amp; averages.</p><button type="button" class="btn btn-primary btn-sm" id="emptySeedBtn">Load 6-Month Sample Data</button></div>`;
+          const b = $("emptySeedBtn"); if (b) b.addEventListener("click", handleSeed);
+          return;
+        }
+        const c = state.analytics.completed_averages;
+        const W = 820, H = 276, M = { top: 20, right: 20, bottom: 42, left: 66 };
+        const pW = W - M.left - M.right, pH = H - M.top - M.bottom;
+        let maxV = 0;
+        monthly.forEach((m) => { maxV = Math.max(maxV, m.income, m.expense); });
+        if (state.showAvgLines) maxV = Math.max(maxV, c.primary_avg_income, c.primary_avg_expense);
+        const yMax = niceMax(maxV * 1.14), yS = (v) => M.top + pH - (v / yMax) * pH;
+        const gc = gridColor(), ac = axisColor(), lc = labelColor();
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}">${chartDefs()}`;
+        for (let i = 0; i <= 4; i++) {
+          const val = (yMax / 4) * i, y = yS(val);
+          svg += `<line x1="${M.left}" y1="${y.toFixed(1)}" x2="${W - M.right}" y2="${y.toFixed(1)}" stroke="${gc}" stroke-width="1"/>`;
+          svg += `<text x="${M.left - 9}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${ac}" font-size="11" class="tabular">${escapeHtml(formatCompact(val))}</text>`;
+        }
+        const slotW = pW / monthly.length, usableW = Math.max(12, slotW - Math.min(26, slotW * 0.24));
+        const gap = Math.min(6, usableW * 0.12), bw = Math.max(6, Math.min(36, (usableW - gap) / 2));
+        monthly.forEach((m, idx) => {
+          const cx = M.left + slotW * idx + slotW / 2, isSel = state.filters.month === m.month;
+          const op = state.filters.month && !isSel ? 0.35 : 1;
+          svg += `<g class="bar-group" data-idx="${idx}" opacity="${op}">`;
+          svg += `<rect class="bar-hit" x="${(M.left + slotW * idx + 3).toFixed(1)}" y="${M.top}" width="${Math.max(4, slotW - 6).toFixed(1)}" height="${pH}" rx="9" fill="${isSel ? "rgba(79,70,229,0.09)" : "transparent"}"/>`;
+          if (m.income > 0) svg += `<rect class="bar-rect" x="${(cx - gap / 2 - bw).toFixed(1)}" y="${yS(m.income).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, (m.income / yMax) * pH).toFixed(1)}" rx="6" fill="url(#incGrad)"/>`;
+          if (m.expense > 0) svg += `<rect class="bar-rect" x="${(cx + gap / 2).toFixed(1)}" y="${yS(m.expense).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, (m.expense / yMax) * pH).toFixed(1)}" rx="6" fill="url(#expGrad)"/>`;
+          svg += `<text x="${cx.toFixed(1)}" y="${H - 20}" text-anchor="middle" fill="${isSel ? "#6366f1" : lc}" font-size="11.5" font-weight="${isSel ? "800" : "600"}">${escapeHtml(m.label.replace(" 20", " '"))}</text>`;
+          if (!m.is_complete) svg += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${ac}" font-size="9.5">Current</text>`;
+          svg += `</g>`;
+        });
+        if (state.showAvgLines && c.primary_month_count > 0) {
+          svg += `<line x1="${M.left}" y1="${yS(c.primary_avg_income).toFixed(1)}" x2="${W - M.right}" y2="${yS(c.primary_avg_income).toFixed(1)}" stroke="#059669" stroke-width="1.8" stroke-dasharray="6,5" opacity="0.9" pointer-events="none"/>`;
+          svg += `<line x1="${M.left}" y1="${yS(c.primary_avg_expense).toFixed(1)}" x2="${W - M.right}" y2="${yS(c.primary_avg_expense).toFixed(1)}" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="6,5" opacity="0.9" pointer-events="none"/>`;
+        }
+        svg += `</svg>`;
+        els.barChartContainer.innerHTML = svg;
+        els.barChartContainer.querySelectorAll(".bar-group").forEach((g) => {
+          const m = monthly[Number(g.getAttribute("data-idx"))];
+          g.addEventListener("mouseenter", (e) => showTooltip(e, `
+            <div class="tooltip-title"><span>${escapeHtml(m.label)}</span><span style="font-size:10px;color:${m.is_complete ? "#93c5fd" : "#fcd34d"}">${m.is_complete ? "Completed" : "Current"}</span></div>
+            <div class="tooltip-row"><span>Income</span><span class="tooltip-inc">${escapeHtml(formatMoney(m.income))}</span></div>
+            <div class="tooltip-row"><span>Expenses</span><span class="tooltip-exp">${escapeHtml(formatMoney(m.expense))}</span></div>
+            <div class="tooltip-row"><span>Monthly Net</span><span>${escapeHtml(formatMoney(m.net, { signed: true }))}</span></div>
+            <div class="tooltip-row"><span>Running Balance</span><span class="tooltip-blue">${escapeHtml(formatMoney(m.running_balance))}</span></div>
+            <div style="border-top:1px solid rgba(255,255,255,.12);margin:5px 0;"></div>
+            <div class="tooltip-row"><span>Avg Inc (thru mo)</span><span class="tooltip-inc">${escapeHtml(formatMoney(m.cumulative_avg_income))}</span></div>
+            <div class="tooltip-row"><span>Avg Exp (thru mo)</span><span class="tooltip-exp">${escapeHtml(formatMoney(m.cumulative_avg_expense))}</span></div>
+          `));
+          g.addEventListener("mousemove", positionTooltip);
+          g.addEventListener("mouseleave", hideTooltip);
+          g.addEventListener("click", () => { state.filters.month = state.filters.month === m.month ? "" : m.month; refreshAll(); });
+        });
+      }
+
+      function renderLineChart() {
+        const monthly = state.analytics.monthly || [];
+        const isBal = state.trendMode === "balance";
+        els.trendChartTitle.textContent = isBal ? "Running Balance Trend" : "Monthly Net vs Cumulative Average";
+        els.trendChartSubtitle.textContent = isBal ? "Cumulative balance after each month closes" : "See how your running monthly average stabilizes";
+        if (!monthly.length) { els.lineChartContainer.innerHTML = `<div class="chart-empty" style="min-height:170px;"><p>Trend lines appear once you record transactions.</p></div>`; return; }
+
+        const W = 820, H = 215, M = { top: 20, right: 24, bottom: 34, left: 66 };
+        const pW = W - M.left - M.right, pH = H - M.top - M.bottom;
+        const v1 = monthly.map((m) => isBal ? m.running_balance : m.net);
+        const v2 = isBal ? [] : monthly.map((m) => m.cumulative_avg_net);
+        const all = [0, ...v1, ...v2];
+        let minV = Math.min(...all), maxV = Math.max(...all);
+        if (minV === maxV) maxV = minV + 100;
+        const pad = (maxV - minV) * 0.14, lo = minV < 0 ? minV - pad : 0, hi = maxV + pad;
+        const xP = (i) => monthly.length === 1 ? M.left + pW / 2 : M.left + (i / (monthly.length - 1)) * pW;
+        const yP = (v) => M.top + pH - ((v - lo) / (hi - lo)) * pH;
+        const gc = gridColor(), ac = axisColor(), lc = labelColor();
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}">${chartDefs()}`;
+        for (let i = 0; i <= 4; i++) {
+          const val = lo + ((hi - lo) / 4) * i, y = yP(val);
+          svg += `<line x1="${M.left}" y1="${y.toFixed(1)}" x2="${W - M.right}" y2="${y.toFixed(1)}" stroke="${gc}" stroke-width="1"/>`;
+          svg += `<text x="${M.left - 9}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${ac}" font-size="11" class="tabular">${escapeHtml(formatCompact(val))}</text>`;
+        }
+        const pts1 = v1.map((v, i) => `${xP(i).toFixed(1)},${yP(v).toFixed(1)}`);
+        if (monthly.length > 1) {
+          if (isBal) svg += `<path d="M ${xP(0).toFixed(1)},${yP(Math.max(lo, 0)).toFixed(1)} L ${pts1.join(" L ")} L ${xP(monthly.length - 1).toFixed(1)},${yP(Math.max(lo, 0)).toFixed(1)} Z" fill="url(#balArea)"/>`;
+          svg += `<polyline points="${pts1.join(" ")}" fill="none" stroke="${isBal ? "#6366f1" : "#10b981"}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        if (!isBal && monthly.length > 1) {
+          svg += `<polyline points="${v2.map((v, i) => `${xP(i).toFixed(1)},${yP(v).toFixed(1)}`).join(" ")}" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="6,4" stroke-linecap="round"/>`;
+        }
+        monthly.forEach((m, i) => {
+          const col = isBal ? "#6366f1" : (v1[i] >= 0 ? "#10b981" : "#f43f5e");
+          svg += `<g class="line-pt" data-idx="${i}" style="cursor:pointer;">`;
+          svg += `<circle cx="${xP(i).toFixed(1)}" cy="${yP(v1[i]).toFixed(1)}" r="13" fill="transparent"/>`;
+          svg += `<circle cx="${xP(i).toFixed(1)}" cy="${yP(v1[i]).toFixed(1)}" r="5" fill="${state.theme === "dark" ? "#111a2e" : "#fff"}" stroke="${col}" stroke-width="2.5"/>`;
+          if (!isBal) svg += `<circle cx="${xP(i).toFixed(1)}" cy="${yP(v2[i]).toFixed(1)}" r="3.5" fill="#8b5cf6"/>`;
+          svg += `<text x="${xP(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="${lc}" font-size="11" font-weight="600">${escapeHtml(m.label.replace(" 20", " '"))}</text></g>`;
+        });
+        svg += `</svg>`;
+        els.lineChartContainer.innerHTML = svg;
+        els.lineChartContainer.querySelectorAll(".line-pt").forEach((pt) => {
+          const m = monthly[Number(pt.getAttribute("data-idx"))];
+          pt.addEventListener("mouseenter", (e) => showTooltip(e, `
+            <div class="tooltip-title"><span>${escapeHtml(m.label)}</span></div>
+            <div class="tooltip-row"><span>Monthly Net</span><span class="${m.net >= 0 ? "tooltip-inc" : "tooltip-exp"}">${escapeHtml(formatMoney(m.net, { signed: true }))}</span></div>
+            <div class="tooltip-row"><span>Running Balance</span><span class="tooltip-blue">${escapeHtml(formatMoney(m.running_balance))}</span></div>
+            <div class="tooltip-row"><span>Avg Net (thru mo)</span><span>${escapeHtml(formatMoney(m.cumulative_avg_net, { signed: true }))}</span></div>
+            <div class="tooltip-row"><span>Savings Rate</span><span>${m.savings_rate.toFixed(1)}%</span></div>
+          `));
+          pt.addEventListener("mousemove", positionTooltip);
+          pt.addEventListener("mouseleave", hideTooltip);
+        });
+      }
+
+      function renderCategoryBreakdown() {
+        const list = (state.analytics.categories && state.analytics.categories[state.catType]) || [];
+        const total = list.reduce((s, r) => s + r.total, 0);
+        if (!list.length) {
+          els.donutContainer.innerHTML = `<div class="chart-empty" style="width:100%;min-height:170px;"><p>No ${state.catType} categories for this view.</p></div>`;
+          els.categoryList.innerHTML = "";
+          return;
+        }
+        const sz = 186, r = 68, circ = 2 * Math.PI * r;
+        let off = 0, arcs = "";
+        list.forEach((it, idx) => {
+          const dash = total > 0 ? (it.total / total) * circ : 0;
+          arcs += `<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${DONUT_PALETTE[idx % DONUT_PALETTE.length]}" stroke-width="24" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${sz / 2} ${sz / 2})"/>`;
+          off += dash;
+        });
+        els.donutContainer.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">
+          <circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${gridColor()}" stroke-width="24"/>
+          ${arcs}
+          <text x="${sz / 2}" y="${sz / 2 - 6}" text-anchor="middle" fill="${axisColor()}" font-size="11" font-weight="600">Total ${state.catType === "income" ? "Income" : "Expenses"}</text>
+          <text x="${sz / 2}" y="${sz / 2 + 15}" text-anchor="middle" fill="${state.theme === "dark" ? "#f1f5f9" : "#0f172a"}" font-size="16" font-weight="800" class="tabular">${escapeHtml(formatCompact(total))}</text>
+        </svg>`;
+        els.categoryList.innerHTML = list.map((it, idx) => {
+          const col = DONUT_PALETTE[idx % DONUT_PALETTE.length];
+          return `<div class="cat-row${state.filters.category === it.category ? " active" : ""}" data-cat="${escapeHtml(it.category)}">
+            <div class="cat-row-top">
+              <div class="cat-name-wrap"><span class="cat-dot" style="background:${col};"></span><span class="cat-name">${categoryIcon(it.category)} ${escapeHtml(it.category)}</span><span style="font-size:11px;color:var(--text-muted);">${it.count}×</span></div>
+              <div class="tabular" style="white-space:nowrap;"><strong>${escapeHtml(formatMoney(it.total))}</strong> <span style="font-size:11px;color:var(--text-muted);">${it.pct.toFixed(1)}%</span></div>
+            </div>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${it.pct}%;background:${col};"></div></div>
+          </div>`;
+        }).join("");
+        els.categoryList.querySelectorAll(".cat-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            const cat = row.getAttribute("data-cat");
+            state.filters.category = state.filters.category === cat ? "" : cat;
+            els.filterCategory.value = state.filters.category;
+            refreshAll();
+          });
+        });
+      }
+
+      function renderMonthlyTable() {
+        const monthly = state.analytics.monthly || [], o = state.analytics.overall, c = state.analytics.completed_averages;
+        els.completedMonthPill.textContent = c.month_count === 1 ? "1 completed mo" : `${c.month_count} completed mo`;
+        if (!monthly.length) {
+          els.monthlyTableBody.innerHTML = `<tr><td colspan="10" class="table-empty"><p>Monthly totals &amp; running averages appear automatically here.</p></td></tr>`;
+          els.monthlyTableFoot.innerHTML = "";
+          return;
+        }
+        els.monthlyTableBody.innerHTML = monthly.slice().reverse().map((m) => `
+          <tr class="clickable-row${state.filters.month === m.month ? " selected-row" : ""}" data-month="${m.month}">
+            <td style="font-weight:700;white-space:nowrap;">${escapeHtml(m.label)}</td>
+            <td>${m.is_complete ? `<span class="badge badge-neutral">Completed</span>` : `<span class="badge badge-amber">Current</span>`}</td>
+            <td class="num tabular amount-inc">${escapeHtml(formatMoney(m.income))}</td>
+            <td class="num tabular amount-exp">${escapeHtml(formatMoney(m.expense))}</td>
+            <td class="num tabular ${m.net >= 0 ? "amount-inc" : "amount-exp"}">${escapeHtml(formatMoney(m.net, { signed: true }))}</td>
+            <td class="num tabular" style="font-weight:700;">${escapeHtml(formatMoney(m.running_balance))}</td>
+            <td class="num tabular amount-inc">${escapeHtml(formatMoney(m.cumulative_avg_income))}</td>
+            <td class="num tabular amount-exp">${escapeHtml(formatMoney(m.cumulative_avg_expense))}</td>
+            <td class="num tabular" style="font-weight:600;">${escapeHtml(formatMoney(m.cumulative_avg_net, { signed: true }))}</td>
+            <td class="num tabular" style="color:var(--text-muted);">${m.tx_count}</td>
+          </tr>`).join("");
+        els.monthlyTableFoot.innerHTML = (c.month_count > 0 ? `
+          <tr class="highlight-avg">
+            <td colspan="2">Avg · ${c.month_count} Completed Mo</td>
+            <td class="num tabular">${escapeHtml(formatMoney(c.avg_monthly_income))}</td>
+            <td class="num tabular">${escapeHtml(formatMoney(c.avg_monthly_expense))}</td>
+            <td class="num tabular">${escapeHtml(formatMoney(c.avg_monthly_net, { signed: true }))}</td>
+            <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+          </tr>` : "") + `
+          <tr>
+            <td colspan="2">Avg · All ${o.month_count} Mo</td>
+            <td class="num tabular amount-inc">${escapeHtml(formatMoney(o.avg_monthly_income))}</td>
+            <td class="num tabular amount-exp">${escapeHtml(formatMoney(o.avg_monthly_expense))}</td>
+            <td class="num tabular ${o.avg_monthly_net >= 0 ? "amount-inc" : "amount-exp"}">${escapeHtml(formatMoney(o.avg_monthly_net, { signed: true }))}</td>
+            <td class="num tabular">${escapeHtml(formatMoney(o.net_balance))}</td>
+            <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num tabular">${o.record_count}</td>
+          </tr>`;
+        els.monthlyTableBody.querySelectorAll("tr.clickable-row").forEach((tr) => {
+          tr.addEventListener("click", () => { const ym = tr.getAttribute("data-month"); state.filters.month = state.filters.month === ym ? "" : ym; refreshAll(); });
+        });
+      }
+
+      function renderRecordsTable() {
+        const recs = state.records || [];
+        let inc = 0, exp = 0;
+        recs.forEach((r) => { if (r.type === "income") inc += r.amount; else exp += r.amount; });
+        const net = inc - exp;
+        els.filteredCountText.textContent = `Showing ${recs.length} ${recs.length === 1 ? "record" : "records"}`;
+        els.filteredIncome.textContent = formatMoney(inc);
+        els.filteredExpense.textContent = formatMoney(exp);
+        els.filteredNet.textContent = formatMoney(net, { signed: true });
+        els.filteredNet.className = net >= 0 ? "amount-inc" : "amount-exp";
+        if (!recs.length) {
+          const filtered = state.filters.q || state.filters.month || state.filters.type || state.filters.category;
+          els.recordsTableBody.innerHTML = `<tr><td colspan="6" class="table-empty"><p>${filtered ? "No records match the current filters." : "Your personal ledger is empty. Add your first record or load sample data!"}</p><button type="button" class="btn btn-primary btn-sm" id="${filtered ? "inlineResetBtn" : "inlineSeedBtn"}">${filtered ? "Reset Filters" : "Load Sample Data"}</button></td></tr>`;
+          const rb = $("inlineResetBtn"); if (rb) rb.addEventListener("click", resetFilters);
+          const sb = $("inlineSeedBtn"); if (sb) sb.addEventListener("click", handleSeed);
+          return;
+        }
+        els.recordsTableBody.innerHTML = recs.map((r) => `
+          <tr data-id="${r.id}">
+            <td class="tabular" style="white-space:nowrap;font-weight:600;">${escapeHtml(r.date)}</td>
+            <td><span class="badge ${r.type === "income" ? "badge-income" : "badge-expense"}">${r.type === "income" ? "↑ Income" : "↓ Expense"}</span></td>
+            <td><span class="cat-pill">${categoryIcon(r.category)} ${escapeHtml(r.category)}</span></td>
+            <td><div class="desc-main">${escapeHtml(r.description)}</div>${r.notes ? `<div class="desc-note">${escapeHtml(r.notes)}</div>` : ""}</td>
+            <td class="num tabular ${r.type === "income" ? "amount-inc" : "amount-exp"}" style="white-space:nowrap;">${r.type === "income" ? escapeHtml(formatMoney(r.amount, { signed: true })) : escapeHtml(formatMoney(-r.amount))}</td>
+            <td class="num" style="white-space:nowrap;">${state.pendingDeleteId === r.id ? `
+              <button type="button" class="btn btn-expense btn-sm confirm-del-btn" data-id="${r.id}">Confirm</button>
+              <button type="button" class="btn btn-ghost btn-sm cancel-del-btn">No</button>` : `
+              <button type="button" class="btn btn-ghost btn-sm edit-btn" data-id="${r.id}">Edit</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm del-btn" data-id="${r.id}">Delete</button>`}</td>
+          </tr>`).join("");
+        els.recordsTableBody.querySelectorAll(".edit-btn").forEach((b) => b.addEventListener("click", () => {
+          const rec = state.records.find((r) => r.id === Number(b.getAttribute("data-id"))); if (rec) startEditRecord(rec);
+        }));
+        els.recordsTableBody.querySelectorAll(".del-btn").forEach((b) => b.addEventListener("click", () => { state.pendingDeleteId = Number(b.getAttribute("data-id")); renderRecordsTable(); }));
+        els.recordsTableBody.querySelectorAll(".cancel-del-btn").forEach((b) => b.addEventListener("click", () => { state.pendingDeleteId = null; renderRecordsTable(); }));
+        els.recordsTableBody.querySelectorAll(".confirm-del-btn").forEach((b) => b.addEventListener("click", async () => {
+          const id = Number(b.getAttribute("data-id"));
+          try { await apiFetch(`/api/records/${id}`, { method: "DELETE" }); state.pendingDeleteId = null; if (state.editingId === id) resetForm(); toast("Record deleted", "info"); await refreshAll(); }
+          catch (err) { toast(err.message, "error"); }
+        }));
+      }
+
+      /* Personal Actions */
+      async function handleFormSubmit(e) {
+        e.preventDefault();
+        els.formError.classList.remove("show");
+        const payload = { date: els.inputDate.value.trim(), type: state.formType, amount: Number(els.inputAmount.value), category: els.inputCategory.value.trim(), description: els.inputDescription.value.trim(), notes: els.inputNotes.value.trim() };
+        if (!payload.date) return showErr(els.formError, "Please select a valid date.");
+        if (!Number.isFinite(payload.amount) || payload.amount <= 0) return showErr(els.formError, "Please enter an amount greater than 0.");
+        if (!payload.category) return showErr(els.formError, "Please enter or pick a category.");
+        if (!payload.description) return showErr(els.formError, "Please describe what it was incurred for.");
+        els.submitBtn.disabled = true;
+        try {
+          if (state.editingId !== null) { await apiFetch(`/api/records/${state.editingId}`, { method: "PUT", body: JSON.stringify(payload) }); toast("Record updated ✓", "success"); }
+          else { await apiFetch("/api/records", { method: "POST", body: JSON.stringify(payload) }); toast(payload.type === "income" ? "Income recorded ✓" : "Expense recorded ✓", "success"); }
+          const keepDate = payload.date; resetForm(); els.inputDate.value = keepDate; await refreshAll();
+        } catch (err) { showErr(els.formError, err.message); }
+        finally { els.submitBtn.disabled = false; }
+      }
+      function showErr(el, msg) { el.textContent = msg; el.classList.add("show"); }
+      async function handleSeed() {
+        els.seedBtn.disabled = true;
+        try { const r = await apiFetch("/api/seed", { method: "POST" }); toast(`Loaded ${r.inserted} personal sample records`, "success"); await refreshAll(); }
+        catch (err) { toast(err.message, "error"); } finally { els.seedBtn.disabled = false; }
+      }
+      async function handleClearAll() {
+        if (!state.analytics || state.analytics.overall.record_count === 0) return toast("No personal records to clear", "info");
+        if (!confirm(`Delete all ${state.analytics.overall.record_count} personal records? Business orders will NOT be affected.`)) return;
+        try { await apiFetch("/api/clear", { method: "POST" }); resetForm(); toast("Personal ledger cleared", "info"); await refreshAll(); }
+        catch (err) { toast(err.message, "error"); }
+      }
+      function resetFilters() {
+        state.filters = { q: "", month: "", type: "", category: "", sort: "date_desc" };
+        els.searchInput.value = ""; els.filterMonth.value = ""; els.filterType.value = ""; els.filterCategory.value = ""; els.sortSelect.value = "date_desc";
+        refreshAll();
+      }
+
+      /* ==================== BUSINESS RENDERING ==================== */
+      function renderBizCategorySuggestions() {
+        const t = state.bizFormType;
+        const known = (state.bizReport && state.bizReport.known_categories && state.bizReport.known_categories[t]) || [];
+        const merged = Array.from(new Set([...known, ...BIZ_PRESET_CATEGORIES[t]]));
+        els.bizCategoryDatalist.innerHTML = merged.map((c) => `<option value="${escapeHtml(c)}"></option>`).join("");
+        const curr = els.bizInputCategory.value.trim().toLowerCase();
+        els.bizCategoryChips.innerHTML = merged.slice(0, 8).map((c) =>
+          `<button type="button" class="cat-chip${curr === c.toLowerCase() ? " selected" : ""}" data-cat="${escapeHtml(c)}">${categoryIcon(c)} ${escapeHtml(c)}</button>`
+        ).join("");
+      }
+      function setBizFormType(t) {
+        state.bizFormType = t;
+        els.bizTypeIncomeBtn.classList.toggle("active", t === "income");
+        els.bizTypeExpenseBtn.classList.toggle("active", t === "expense");
+        els.bizPartyLabel.innerHTML = t === "income" ? `Customer Name <span style="font-weight:400;color:var(--text-muted);">(opt)</span>` : `Supplier / Vendor <span style="font-weight:400;color:var(--text-muted);">(opt)</span>`;
+        els.bizInputParty.placeholder = t === "income" ? "e.g., Harbor Cafe / Walk-in" : "e.g., Metro Packaging / Courier";
+        els.bizSubmitBtn.textContent = state.bizEditingId !== null ? "Save Changes" : (t === "income" ? "Record Order Income" : "Record Order Expense");
+        els.bizSubmitBtn.className = `btn btn-submit ${t === "income" ? "btn-income" : "btn-expense"}`;
+        renderBizCategorySuggestions();
+      }
+      function resetBizForm() {
+        state.bizEditingId = null;
+        els.bizFormCard.classList.remove("editing");
+        els.bizEditingBadge.style.display = "none";
+        els.bizCancelEditBtn.style.display = "none";
+        els.bizFormHeading.textContent = "Record Daily Order";
+        els.bizFormSubheading.textContent = "Tracked separately from personal records";
+        els.bizInputDate.value = todayISO();
+        els.bizInputAmount.value = ""; els.bizInputRef.value = ""; els.bizInputParty.value = "";
+        els.bizInputCategory.value = ""; els.bizInputDescription.value = ""; els.bizInputNotes.value = "";
+        els.bizFormError.classList.remove("show");
+        setBizFormType(state.bizFormType);
+      }
+      function startEditBizOrder(o) {
+        state.bizEditingId = o.id;
+        els.bizFormCard.classList.add("editing");
+        els.bizEditingBadge.style.display = "inline-flex";
+        els.bizCancelEditBtn.style.display = "inline-flex";
+        els.bizFormHeading.textContent = `Edit Entry #${o.id}`;
+        els.bizFormSubheading.textContent = "Updates the monthly report immediately";
+        els.bizInputDate.value = o.date; els.bizInputAmount.value = o.amount; els.bizInputRef.value = o.order_ref || "";
+        els.bizInputPayment.value = o.payment_method || "Cash"; els.bizInputParty.value = o.party || "";
+        els.bizInputCategory.value = o.category; els.bizInputDescription.value = o.description; els.bizInputNotes.value = o.notes || "";
+        els.bizFormError.classList.remove("show");
+        setBizFormType(o.type);
+        els.bizFormCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        els.bizInputAmount.focus();
+      }
+
+      function renderBusinessAll() {
+        if (!state.bizReport) return;
+        renderCurrencyUI();
+        renderBizToolbar();
+        renderBizKPIs();
+        renderBizCategorySuggestions();
+        renderBizDailyChart();
+        renderBizTrendChart();
+        renderBizMonthlyReport();
+        renderBizOrdersTable();
+      }
+
+      function renderBizToolbar() {
+        const rep = state.bizReport, mr = rep.month_report;
+        const map = new Map();
+        (rep.available_months || []).forEach((m) => map.set(m.month, `${m.label}${m.is_complete ? "" : " (current)"}`));
+        if (!map.has(mr.month)) map.set(mr.month, `${mr.label}${mr.is_complete ? "" : " (current)"}`);
+        els.bizMonthSelect.innerHTML = Array.from(map.keys()).sort((a, b) => b.localeCompare(a)).map((k) =>
+          `<option value="${k}"${k === mr.month ? " selected" : ""}>${escapeHtml(map.get(k))}</option>`
+        ).join("");
+        els.bizMonthStatusBadge.textContent = mr.is_complete ? "Completed Month" : "In Progress";
+        els.bizMonthStatusBadge.className = mr.is_complete ? "badge badge-neutral" : "badge badge-amber";
+        if (state.bizFilters.date) { els.bizDateFilterLabel.textContent = state.bizFilters.date; els.bizDateFilterChip.style.display = "inline-flex"; }
+        else els.bizDateFilterChip.style.display = "none";
+        const k = rep.known_categories || { income: [], expense: [] };
+        const cats = Array.from(new Set([...k.income, ...k.expense])).sort((a, b) => a.localeCompare(b));
+        els.bizFilterCategory.innerHTML = `<option value="">All categories</option>` + cats.map((c) =>
+          `<option value="${escapeHtml(c)}"${c === state.bizFilters.category ? " selected" : ""}>${escapeHtml(c)}</option>`
+        ).join("");
+      }
+
+      function renderBizKPIs() {
+        const o = state.bizReport.overall, mr = state.bizReport.month_report;
+        els.bizKpiProfit.textContent = formatMoney(mr.net_profit, { signed: mr.net_profit > 0 });
+        els.bizMarginBadge.textContent = mr.total_income > 0 ? `${mr.margin_pct.toFixed(1)}% margin` : "0% margin";
+        els.bizMarginFill.style.width = `${mr.total_income > 0 ? Math.max(0, Math.min(100, Math.abs(mr.margin_pct))) : 0}%`;
+        els.bizMarginFill.classList.toggle("neg", mr.net_profit < 0);
+        if (mr.prev_month && mr.prev_month.profit_change_pct !== null) {
+          const p = mr.prev_month.profit_change_pct;
+          els.bizKpiProfitMeta.textContent = `${p >= 0 ? "▲" : "▼"} ${Math.abs(p).toFixed(1)}% vs ${mr.prev_month.label}`;
+        } else els.bizKpiProfitMeta.textContent = `${mr.label} · ${mr.active_days} active ${mr.active_days === 1 ? "day" : "days"}`;
+        els.bizKpiIncome.textContent = formatMoney(mr.total_income);
+        els.bizOrdersCountBadge.textContent = `${mr.income_orders_count} ${mr.income_orders_count === 1 ? "order" : "orders"}`;
+        els.bizKpiAvgOrder.textContent = `Avg order: ${formatMoney(mr.avg_order_value)}`;
+        els.bizKpiExpense.textContent = formatMoney(mr.total_expense);
+        els.bizExpCountBadge.textContent = `${mr.expense_count} ${mr.expense_count === 1 ? "entry" : "entries"}`;
+        els.bizKpiAvgDailyExp.textContent = `Avg / active day: ${formatMoney(mr.avg_daily_expense)}`;
+        if (o.completed_month_count > 0) { els.bizAvgBasisBadge.textContent = `${o.completed_month_count} completed mo`; els.bizAvgBasisBadge.className = "badge badge-blue"; }
+        else if (o.month_count > 0) { els.bizAvgBasisBadge.textContent = `${o.month_count} active mo`; els.bizAvgBasisBadge.className = "badge badge-amber"; }
+        else { els.bizAvgBasisBadge.textContent = "0 mo"; els.bizAvgBasisBadge.className = "badge badge-neutral"; }
+        els.bizKpiAvgInc.textContent = formatMoney(o.primary_avg_income);
+        els.bizKpiAvgExp.textContent = formatMoney(o.primary_avg_expense);
+        els.bizKpiAvgProfit.textContent = formatMoney(o.primary_avg_profit, { signed: true });
+        els.bizKpiAvgProfit.className = `tabular ${o.primary_avg_profit >= 0 ? "amount-inc" : "amount-exp"}`;
+      }
+
+      function renderBizDailyChart() {
+        const mr = state.bizReport.month_report, daily = mr.daily || [];
+        els.bizDailyChartTitle.textContent = `Daily Order Income vs Expenses · ${mr.label}`;
+        if (!daily.length) {
+          els.bizDailyChartContainer.innerHTML = `<div class="chart-empty"><div class="empty-icon"><svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><p><strong>No orders for ${escapeHtml(mr.label)}.</strong><br/>Record daily orders on the left or load sample orders to preview the full report.</p><button type="button" class="btn btn-primary btn-sm" id="bizEmptySeedBtn">Load Sample Orders</button></div>`;
+          const b = $("bizEmptySeedBtn"); if (b) b.addEventListener("click", handleBizSeed);
+          return;
+        }
+        const W = 820, H = 266, M = { top: 20, right: 20, bottom: 40, left: 66 };
+        const pW = W - M.left - M.right, pH = H - M.top - M.bottom;
+        let maxV = 0; daily.forEach((d) => { maxV = Math.max(maxV, d.income, d.expense); });
+        const yMax = niceMax(maxV * 1.15), yS = (v) => M.top + pH - (v / yMax) * pH;
+        const gc = gridColor(), ac = axisColor(), lc = labelColor();
+        let svg = `<svg viewBox="0 0 ${W} ${H}">${chartDefs()}`;
+        for (let i = 0; i <= 4; i++) {
+          const val = (yMax / 4) * i, y = yS(val);
+          svg += `<line x1="${M.left}" y1="${y.toFixed(1)}" x2="${W - M.right}" y2="${y.toFixed(1)}" stroke="${gc}" stroke-width="1"/>`;
+          svg += `<text x="${M.left - 9}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${ac}" font-size="11" class="tabular">${escapeHtml(formatCompact(val))}</text>`;
+        }
+        const slotW = pW / daily.length, usableW = Math.max(10, slotW - Math.min(22, slotW * 0.22));
+        const gap = Math.min(5, usableW * 0.12), bw = Math.max(5, Math.min(32, (usableW - gap) / 2));
+        daily.forEach((d, idx) => {
+          const cx = M.left + slotW * idx + slotW / 2, isSel = state.bizFilters.date === d.date;
+          svg += `<g class="bar-group" data-idx="${idx}" opacity="${state.bizFilters.date && !isSel ? 0.35 : 1}">`;
+          svg += `<rect class="bar-hit" x="${(M.left + slotW * idx + 2).toFixed(1)}" y="${M.top}" width="${Math.max(4, slotW - 4).toFixed(1)}" height="${pH}" rx="8" fill="${isSel ? "rgba(79,70,229,0.1)" : "transparent"}"/>`;
+          if (d.income > 0) svg += `<rect class="bar-rect" x="${(cx - gap / 2 - bw).toFixed(1)}" y="${yS(d.income).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, (d.income / yMax) * pH).toFixed(1)}" rx="6" fill="url(#incGrad)"/>`;
+          if (d.expense > 0) svg += `<rect class="bar-rect" x="${(cx + gap / 2).toFixed(1)}" y="${yS(d.expense).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, (d.expense / yMax) * pH).toFixed(1)}" rx="6" fill="url(#expGrad)"/>`;
+          svg += `<text x="${cx.toFixed(1)}" y="${H - 16}" text-anchor="middle" fill="${isSel ? "#6366f1" : lc}" font-size="11" font-weight="${isSel ? "800" : "600"}">D${escapeHtml(d.day_label)}</text></g>`;
+        });
+        svg += `</svg>`;
+        els.bizDailyChartContainer.innerHTML = svg;
+        els.bizDailyChartContainer.querySelectorAll(".bar-group").forEach((g) => {
+          const d = daily[Number(g.getAttribute("data-idx"))];
+          g.addEventListener("mouseenter", (e) => showTooltip(e, `
+            <div class="tooltip-title"><span>${escapeHtml(d.date)}</span></div>
+            <div class="tooltip-row"><span>Order Income</span><span class="tooltip-inc">${escapeHtml(formatMoney(d.income))}</span></div>
+            <div class="tooltip-row"><span>Order Expenses</span><span class="tooltip-exp">${escapeHtml(formatMoney(d.expense))}</span></div>
+            <div class="tooltip-row"><span>Daily Profit</span><span>${escapeHtml(formatMoney(d.profit, { signed: true }))}</span></div>
+            <div class="tooltip-row"><span>Running Profit</span><span class="tooltip-blue">${escapeHtml(formatMoney(d.running_profit))}</span></div>
+          `));
+          g.addEventListener("mousemove", positionTooltip);
+          g.addEventListener("mouseleave", hideTooltip);
+          g.addEventListener("click", () => { state.bizFilters.date = state.bizFilters.date === d.date ? "" : d.date; refreshBusiness(); });
+        });
+      }
+
+      function renderBizTrendChart() {
+        const mr = state.bizReport.month_report, monthly = state.bizReport.monthly || [];
+        const gc = gridColor(), ac = axisColor(), lc = labelColor();
+        if (state.bizTrendMode === "daily") {
+          els.bizTrendTitle.textContent = `Daily Running Profit · ${mr.label}`;
+          els.bizTrendSubtitle.textContent = "Cumulative profit across active days in the selected month";
+          const daily = mr.daily || [];
+          if (!daily.length) { els.bizTrendChartContainer.innerHTML = `<div class="chart-empty" style="min-height:170px;"><p>Daily profit curve appears once orders are added.</p></div>`; return; }
+          const W = 820, H = 212, M = { top: 20, right: 24, bottom: 34, left: 66 };
+          const pW = W - M.left - M.right, pH = H - M.top - M.bottom;
+          const vals = daily.map((d) => d.running_profit);
+          let minV = Math.min(0, ...vals), maxV = Math.max(0, ...vals);
+          if (minV === maxV) maxV = minV + 100;
+          const pad = (maxV - minV) * 0.14, lo = minV < 0 ? minV - pad : 0, hi = maxV + pad;
+          const xP = (i) => daily.length === 1 ? M.left + pW / 2 : M.left + (i / (daily.length - 1)) * pW;
+          const yP = (v) => M.top + pH - ((v - lo) / (hi - lo)) * pH;
+          let svg = `<svg viewBox="0 0 ${W} ${H}">${chartDefs()}`;
+          for (let i = 0; i <= 4; i++) {
+            const val = lo + ((hi - lo) / 4) * i, y = yP(val);
+            svg += `<line x1="${M.left}" y1="${y.toFixed(1)}" x2="${W - M.right}" y2="${y.toFixed(1)}" stroke="${gc}" stroke-width="1"/>`;
+            svg += `<text x="${M.left - 9}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${ac}" font-size="11" class="tabular">${escapeHtml(formatCompact(val))}</text>`;
+          }
+          const pts = vals.map((v, i) => `${xP(i).toFixed(1)},${yP(v).toFixed(1)}`);
+          if (daily.length > 1) {
+            svg += `<path d="M ${xP(0).toFixed(1)},${yP(Math.max(lo, 0)).toFixed(1)} L ${pts.join(" L ")} L ${xP(daily.length - 1).toFixed(1)},${yP(Math.max(lo, 0)).toFixed(1)} Z" fill="url(#bizArea)"/>`;
+            svg += `<polyline points="${pts.join(" ")}" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+          }
+          daily.forEach((d, i) => {
+            svg += `<g class="biz-pt" data-idx="${i}" style="cursor:pointer;"><circle cx="${xP(i).toFixed(1)}" cy="${yP(d.running_profit).toFixed(1)}" r="13" fill="transparent"/>`;
+            svg += `<circle cx="${xP(i).toFixed(1)}" cy="${yP(d.running_profit).toFixed(1)}" r="5" fill="${state.theme === "dark" ? "#111a2e" : "#fff"}" stroke="${d.running_profit >= 0 ? "#10b981" : "#f43f5e"}" stroke-width="2.5"/>`;
+            svg += `<text x="${xP(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="${lc}" font-size="11" font-weight="600">D${escapeHtml(d.day_label)}</text></g>`;
+          });
+          svg += `</svg>`;
+          els.bizTrendChartContainer.innerHTML = svg;
+          els.bizTrendChartContainer.querySelectorAll(".biz-pt").forEach((pt) => {
+            const d = daily[Number(pt.getAttribute("data-idx"))];
+            pt.addEventListener("mouseenter", (e) => showTooltip(e, `<div class="tooltip-title"><span>${escapeHtml(d.date)}</span></div><div class="tooltip-row"><span>Day Profit</span><span>${escapeHtml(formatMoney(d.profit, { signed: true }))}</span></div><div class="tooltip-row"><span>Running Profit</span><span class="tooltip-inc">${escapeHtml(formatMoney(d.running_profit))}</span></div>`));
+            pt.addEventListener("mousemove", positionTooltip);
+            pt.addEventListener("mouseleave", hideTooltip);
+          });
+          return;
+        }
+        els.bizTrendTitle.textContent = "Monthly Business Income vs Expenses";
+        els.bizTrendSubtitle.textContent = "Click any month bar to open its Monthly Business Report";
+        if (!monthly.length) { els.bizTrendChartContainer.innerHTML = `<div class="chart-empty" style="min-height:170px;"><p>Monthly comparisons appear once orders exist.</p></div>`; return; }
+        const W = 820, H = 212, M = { top: 20, right: 20, bottom: 36, left: 66 };
+        const pW = W - M.left - M.right, pH = H - M.top - M.bottom;
+        let maxV = 0; monthly.forEach((m) => { maxV = Math.max(maxV, m.income, m.expense); });
+        const yMax = niceMax(maxV * 1.15), yS = (v) => M.top + pH - (v / yMax) * pH;
+        let svg = `<svg viewBox="0 0 ${W} ${H}">${chartDefs()}`;
+        for (let i = 0; i <= 4; i++) {
+          const val = (yMax / 4) * i, y = yS(val);
+          svg += `<line x1="${M.left}" y1="${y.toFixed(1)}" x2="${W - M.right}" y2="${y.toFixed(1)}" stroke="${gc}" stroke-width="1"/>`;
+          svg += `<text x="${M.left - 9}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${ac}" font-size="11" class="tabular">${escapeHtml(formatCompact(val))}</text>`;
+        }
+        const slotW = pW / monthly.length, bw = Math.max(8, Math.min(36, (slotW * 0.68) / 2));
+        monthly.forEach((m, i) => {
+          const cx = M.left + slotW * i + slotW / 2, isSel = m.month === mr.month;
+          svg += `<g class="bar-group" data-idx="${i}">`;
+          svg += `<rect class="bar-hit" x="${(M.left + slotW * i + 3).toFixed(1)}" y="${M.top}" width="${Math.max(4, slotW - 6).toFixed(1)}" height="${pH}" rx="8" fill="${isSel ? "rgba(79,70,229,0.1)" : "transparent"}"/>`;
+          svg += `<rect class="bar-rect" x="${(cx - bw - 2).toFixed(1)}" y="${yS(m.income).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, (m.income / yMax) * pH).toFixed(1)}" rx="6" fill="url(#incGrad)"/>`;
+          svg += `<rect class="bar-rect" x="${(cx + 2).toFixed(1)}" y="${yS(m.expense).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, (m.expense / yMax) * pH).toFixed(1)}" rx="6" fill="url(#expGrad)"/>`;
+          svg += `<text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${isSel ? "#6366f1" : lc}" font-size="11.5" font-weight="${isSel ? "800" : "600"}">${escapeHtml(m.label)}</text></g>`;
+        });
+        svg += `</svg>`;
+        els.bizTrendChartContainer.innerHTML = svg;
+        els.bizTrendChartContainer.querySelectorAll(".bar-group").forEach((g) => {
+          const m = monthly[Number(g.getAttribute("data-idx"))];
+          g.addEventListener("mouseenter", (e) => showTooltip(e, `<div class="tooltip-title"><span>${escapeHtml(m.label)}</span></div><div class="tooltip-row"><span>Order Income</span><span class="tooltip-inc">${escapeHtml(formatMoney(m.income))}</span></div><div class="tooltip-row"><span>Order Expenses</span><span class="tooltip-exp">${escapeHtml(formatMoney(m.expense))}</span></div><div class="tooltip-row"><span>Net Profit</span><span>${escapeHtml(formatMoney(m.profit, { signed: true }))}</span></div>`));
+          g.addEventListener("mousemove", positionTooltip);
+          g.addEventListener("mouseleave", hideTooltip);
+          g.addEventListener("click", () => { state.bizSelectedMonth = m.month; state.bizFilters.date = ""; refreshBusiness(); });
+        });
+      }
+
+      function renderMiniCatBars(container, list, color) {
+        if (!list || !list.length) { container.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);padding:8px 0;">No entries in this month.</div>`; return; }
+        container.innerHTML = list.map((it) => `
+          <div class="cat-row" data-cat="${escapeHtml(it.category)}">
+            <div class="cat-row-top">
+              <div class="cat-name-wrap"><span class="cat-dot" style="background:${color};"></span><span class="cat-name">${categoryIcon(it.category)} ${escapeHtml(it.category)}</span><span style="font-size:11px;color:var(--text-muted);">${it.count}×</span></div>
+              <div class="tabular" style="white-space:nowrap;"><strong>${escapeHtml(formatMoney(it.total))}</strong> <span style="font-size:11px;color:var(--text-muted);">${it.pct.toFixed(1)}%</span></div>
+            </div>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${it.pct}%;background:${color};"></div></div>
+          </div>`).join("");
+        container.querySelectorAll(".cat-row").forEach((r) => r.addEventListener("click", () => {
+          const cat = r.getAttribute("data-cat");
+          state.bizFilters.category = state.bizFilters.category === cat ? "" : cat;
+          els.bizFilterCategory.value = state.bizFilters.category;
+          refreshBusiness();
+        }));
+      }
+
+      function renderBizMonthlyReport() {
+        const rep = state.bizReport, mr = rep.month_report, o = rep.overall, monthly = rep.monthly || [];
+        els.bizReportHeading.textContent = `Monthly Business Report · ${mr.label}`;
+        els.bizReportMonthLabel.textContent = `${mr.is_complete ? "Completed" : "Current"} · ${mr.total_entries} entries`;
+        const momInc = mr.prev_month && mr.prev_month.income_change_pct !== null ? `${mr.prev_month.income_change_pct >= 0 ? "+" : ""}${mr.prev_month.income_change_pct.toFixed(1)}% vs ${mr.prev_month.label}` : "No prior month";
+        const momPro = mr.prev_month && mr.prev_month.profit_change_pct !== null ? `${mr.prev_month.profit_change_pct >= 0 ? "+" : ""}${mr.prev_month.profit_change_pct.toFixed(1)}% vs ${mr.prev_month.label}` : "No prior month";
+        els.bizReportHighlights.innerHTML = `
+          <div class="report-stat"><span>Total Income (${mr.income_orders_count} orders)</span><strong class="tabular amount-inc">${escapeHtml(formatMoney(mr.total_income))}</strong><small>${escapeHtml(momInc)}</small></div>
+          <div class="report-stat"><span>Total Expenses (${mr.expense_count} entries)</span><strong class="tabular amount-exp">${escapeHtml(formatMoney(mr.total_expense))}</strong><small>Avg ${escapeHtml(formatMoney(mr.avg_daily_expense))} / active day</small></div>
+          <div class="report-stat"><span>Net Profit &amp; Margin</span><strong class="tabular ${mr.net_profit >= 0 ? "amount-inc" : "amount-exp"}">${escapeHtml(formatMoney(mr.net_profit, { signed: mr.net_profit > 0 }))}</strong><small>${mr.margin_pct.toFixed(1)}% margin · ${escapeHtml(momPro)}</small></div>
+          <div class="report-stat"><span>Best Day / Avg Daily Profit</span><strong class="tabular">${mr.best_day ? escapeHtml(formatMoney(mr.best_day.profit, { signed: true })) : "—"}</strong><small>${mr.best_day ? `${escapeHtml(mr.best_day.date)} · Avg ${escapeHtml(formatMoney(mr.avg_daily_profit))}/day` : "No active days yet"}</small></div>`;
+        els.bizRepIncCatTotal.textContent = formatMoney(mr.total_income);
+        els.bizRepExpCatTotal.textContent = formatMoney(mr.total_expense);
+        renderMiniCatBars(els.bizRepIncCats, mr.categories.income, "#10b981");
+        renderMiniCatBars(els.bizRepExpCats, mr.categories.expense, "#f43f5e");
+        els.bizPayTableBody.innerHTML = (!mr.payment_methods || !mr.payment_methods.length)
+          ? `<tr><td colspan="5" class="table-empty" style="padding:18px;">No payment data yet.</td></tr>`
+          : mr.payment_methods.map((pm) => `<tr><td style="font-weight:600;">${escapeHtml(pm.method)}</td><td class="num tabular amount-inc">${escapeHtml(formatMoney(pm.income))}</td><td class="num tabular amount-exp">${escapeHtml(formatMoney(pm.expense))}</td><td class="num tabular ${pm.net >= 0 ? "amount-inc" : "amount-exp"}">${escapeHtml(formatMoney(pm.net, { signed: true }))}</td><td class="num tabular">${pm.count}</td></tr>`).join("");
+        const parties = [...(mr.top_parties.income || []).map((p) => ({ ...p, role: "Customer", type: "income" })), ...(mr.top_parties.expense || []).map((p) => ({ ...p, role: "Supplier", type: "expense" }))].slice(0, 8);
+        els.bizPartiesTableBody.innerHTML = !parties.length
+          ? `<tr><td colspan="4" class="table-empty" style="padding:18px;">Add customer/supplier names to rank them.</td></tr>`
+          : parties.map((p) => `<tr><td style="font-weight:600;">${escapeHtml(p.party)}</td><td><span class="badge ${p.type === "income" ? "badge-income" : "badge-expense"}">${p.role}</span></td><td class="num tabular">${p.count}</td><td class="num tabular ${p.type === "income" ? "amount-inc" : "amount-exp"}">${escapeHtml(formatMoney(p.total))}</td></tr>`).join("");
+        if (!monthly.length) {
+          els.bizMonthlyTableBody.innerHTML = `<tr><td colspan="10" class="table-empty" style="padding:20px;">No business monthly history yet.</td></tr>`;
+          els.bizMonthlyTableFoot.innerHTML = "";
+          return;
+        }
+        els.bizMonthlyTableBody.innerHTML = monthly.slice().reverse().map((m) => `
+          <tr class="clickable-row${m.month === mr.month ? " selected-row" : ""}" data-month="${m.month}">
+            <td style="font-weight:700;white-space:nowrap;">${escapeHtml(m.label)}</td>
+            <td>${m.is_complete ? `<span class="badge badge-neutral">Completed</span>` : `<span class="badge badge-amber">Current</span>`}</td>
+            <td class="num tabular">${m.income_orders}</td>
+            <td class="num tabular amount-inc">${escapeHtml(formatMoney(m.income))}</td>
+            <td class="num tabular amount-exp">${escapeHtml(formatMoney(m.expense))}</td>
+            <td class="num tabular ${m.profit >= 0 ? "amount-inc" : "amount-exp"}">${escapeHtml(formatMoney(m.profit, { signed: true }))}</td>
+            <td class="num tabular">${m.margin_pct.toFixed(1)}%</td>
+            <td class="num tabular amount-inc">${escapeHtml(formatMoney(m.cumulative_avg_income))}</td>
+            <td class="num tabular amount-exp">${escapeHtml(formatMoney(m.cumulative_avg_expense))}</td>
+            <td class="num tabular">${escapeHtml(formatMoney(m.cumulative_avg_profit, { signed: true }))}</td>
+          </tr>`).join("");
+        els.bizMonthlyTableFoot.innerHTML = (o.completed_month_count > 0 ? `
+          <tr class="highlight-avg">
+            <td colspan="3">Avg · ${o.completed_month_count} Completed Mo</td>
+            <td class="num tabular">${escapeHtml(formatMoney(o.completed_avg_income))}</td>
+            <td class="num tabular">${escapeHtml(formatMoney(o.completed_avg_expense))}</td>
+            <td class="num tabular">${escapeHtml(formatMoney(o.completed_avg_profit, { signed: true }))}</td>
+            <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+          </tr>` : "") + `
+          <tr>
+            <td colspan="3">Avg · All ${o.month_count} Mo</td>
+            <td class="num tabular amount-inc">${escapeHtml(formatMoney(o.avg_monthly_income))}</td>
+            <td class="num tabular amount-exp">${escapeHtml(formatMoney(o.avg_monthly_expense))}</td>
+            <td class="num tabular ${o.avg_monthly_profit >= 0 ? "amount-inc" : "amount-exp"}">${escapeHtml(formatMoney(o.avg_monthly_profit, { signed: true }))}</td>
+            <td class="num tabular">${o.margin_pct.toFixed(1)}%</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+          </tr>`;
+        els.bizMonthlyTableBody.querySelectorAll("tr.clickable-row").forEach((tr) => tr.addEventListener("click", () => {
+          state.bizSelectedMonth = tr.getAttribute("data-month"); state.bizFilters.date = ""; refreshBusiness();
+        }));
+      }
+
+      function renderBizOrdersTable() {
+        const orders = state.bizOrders || [];
+        let inc = 0, exp = 0;
+        orders.forEach((r) => { if (r.type === "income") inc += r.amount; else exp += r.amount; });
+        const prof = inc - exp;
+        els.bizFilteredCountText.textContent = `Showing ${orders.length} ${orders.length === 1 ? "entry" : "entries"}`;
+        els.bizFilteredIncome.textContent = formatMoney(inc);
+        els.bizFilteredExpense.textContent = formatMoney(exp);
+        els.bizFilteredProfit.textContent = formatMoney(prof, { signed: true });
+        els.bizFilteredProfit.className = prof >= 0 ? "amount-inc" : "amount-exp";
+        if (!orders.length) {
+          const filtered = state.bizFilters.q || state.bizFilters.date || state.bizFilters.type || state.bizFilters.category;
+          els.bizOrdersTableBody.innerHTML = `<tr><td colspan="8" class="table-empty"><p>${filtered ? "No business orders match filters." : "No orders recorded for this month yet."}</p><button type="button" class="btn btn-primary btn-sm" id="${filtered ? "bizInlineResetBtn" : "bizInlineSeedBtn"}">${filtered ? "Reset Filters" : "Load Sample Orders"}</button></td></tr>`;
+          const rb = $("bizInlineResetBtn"); if (rb) rb.addEventListener("click", resetBizFilters);
+          const sb = $("bizInlineSeedBtn"); if (sb) sb.addEventListener("click", handleBizSeed);
+          return;
+        }
+        els.bizOrdersTableBody.innerHTML = orders.map((r) => `
+          <tr data-id="${r.id}">
+            <td class="tabular" style="white-space:nowrap;font-weight:600;">${escapeHtml(r.date)}</td>
+            <td>${r.order_ref ? `<span class="ref-tag">${escapeHtml(r.order_ref)}</span>` : `<span style="color:var(--text-muted);">—</span>`}</td>
+            <td><span class="badge ${r.type === "income" ? "badge-income" : "badge-expense"}">${r.type === "income" ? "↑ Income" : "↓ Expense"}</span></td>
+            <td style="font-weight:600;">${r.party ? escapeHtml(r.party) : `<span style="color:var(--text-muted);">—</span>`}</td>
+            <td><span class="cat-pill">${categoryIcon(r.category)} ${escapeHtml(r.category)}</span></td>
+            <td><div class="desc-main">${escapeHtml(r.description)}</div><div class="desc-note">${escapeHtml(r.payment_method || "Unspecified")}${r.notes ? ` · ${escapeHtml(r.notes)}` : ""}</div></td>
+            <td class="num tabular ${r.type === "income" ? "amount-inc" : "amount-exp"}" style="white-space:nowrap;">${r.type === "income" ? escapeHtml(formatMoney(r.amount, { signed: true })) : escapeHtml(formatMoney(-r.amount))}</td>
+            <td class="num no-print" style="white-space:nowrap;">${state.bizPendingDeleteId === r.id ? `
+              <button type="button" class="btn btn-expense btn-sm biz-confirm-del-btn" data-id="${r.id}">Confirm</button>
+              <button type="button" class="btn btn-ghost btn-sm biz-cancel-del-btn">No</button>` : `
+              <button type="button" class="btn btn-ghost btn-sm biz-edit-btn" data-id="${r.id}">Edit</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm biz-del-btn" data-id="${r.id}">Delete</button>`}</td>
+          </tr>`).join("");
+        els.bizOrdersTableBody.querySelectorAll(".biz-edit-btn").forEach((b) => b.addEventListener("click", () => {
+          const o = state.bizOrders.find((r) => r.id === Number(b.getAttribute("data-id"))); if (o) startEditBizOrder(o);
+        }));
+        els.bizOrdersTableBody.querySelectorAll(".biz-del-btn").forEach((b) => b.addEventListener("click", () => { state.bizPendingDeleteId = Number(b.getAttribute("data-id")); renderBizOrdersTable(); }));
+        els.bizOrdersTableBody.querySelectorAll(".biz-cancel-del-btn").forEach((b) => b.addEventListener("click", () => { state.bizPendingDeleteId = null; renderBizOrdersTable(); }));
+        els.bizOrdersTableBody.querySelectorAll(".biz-confirm-del-btn").forEach((b) => b.addEventListener("click", async () => {
+          const id = Number(b.getAttribute("data-id"));
+          try { await apiFetch(`/api/business/orders/${id}`, { method: "DELETE" }); state.bizPendingDeleteId = null; if (state.bizEditingId === id) resetBizForm(); toast("Business entry deleted", "info"); await refreshBusiness(); }
+          catch (err) { toast(err.message, "error"); }
+        }));
+      }
+
+      /* Business Actions */
+      async function handleBizFormSubmit(e) {
+        e.preventDefault();
+        els.bizFormError.classList.remove("show");
+        const payload = { date: els.bizInputDate.value.trim(), type: state.bizFormType, order_ref: els.bizInputRef.value.trim(), party: els.bizInputParty.value.trim(), amount: Number(els.bizInputAmount.value), category: els.bizInputCategory.value.trim(), description: els.bizInputDescription.value.trim(), payment_method: els.bizInputPayment.value, notes: els.bizInputNotes.value.trim() };
+        if (!payload.date) return showErr(els.bizFormError, "Please select a valid date.");
+        if (!Number.isFinite(payload.amount) || payload.amount <= 0) return showErr(els.bizFormError, "Please enter an amount greater than 0.");
+        if (!payload.category) return showErr(els.bizFormError, "Please enter or pick a category.");
+        if (!payload.description) return showErr(els.bizFormError, "Please enter order details or expense purpose.");
+        els.bizSubmitBtn.disabled = true;
+        try {
+          if (state.bizEditingId !== null) { await apiFetch(`/api/business/orders/${state.bizEditingId}`, { method: "PUT", body: JSON.stringify(payload) }); toast("Business order updated ✓", "success"); }
+          else { await apiFetch("/api/business/orders", { method: "POST", body: JSON.stringify(payload) }); toast(payload.type === "income" ? "Order income recorded ✓" : "Order expense recorded ✓", "success"); }
+          const keepDate = payload.date; state.bizSelectedMonth = keepDate.slice(0, 7); resetBizForm(); els.bizInputDate.value = keepDate; await refreshBusiness();
+        } catch (err) { showErr(els.bizFormError, err.message); }
+        finally { els.bizSubmitBtn.disabled = false; }
+      }
+      async function handleBizSeed() {
+        els.bizSeedBtn.disabled = true;
+        try { const r = await apiFetch("/api/business/seed", { method: "POST" }); toast(`Loaded ${r.inserted} sample business entries`, "success"); state.bizSelectedMonth = ""; await refreshBusiness(); }
+        catch (err) { toast(err.message, "error"); } finally { els.bizSeedBtn.disabled = false; }
+      }
+      async function handleBizClear() {
+        if (!state.bizReport || state.bizReport.overall.entry_count === 0) return toast("No business orders to clear", "info");
+        if (!confirm(`Delete all ${state.bizReport.overall.entry_count} business entries? Personal records will NOT be affected.`)) return;
+        try { await apiFetch("/api/business/clear", { method: "POST" }); resetBizForm(); toast("Business orders cleared", "info"); await refreshBusiness(); }
+        catch (err) { toast(err.message, "error"); }
+      }
+      function resetBizFilters() {
+        state.bizFilters = { q: "", date: "", type: "", category: "", sort: "date_desc" };
+        els.bizSearchInput.value = ""; els.bizFilterType.value = ""; els.bizFilterCategory.value = ""; els.bizSortSelect.value = "date_desc";
+        refreshBusiness();
+      }
+
+      /* Events */
+      function initEvents() {
+        els.tabPersonalBtn.addEventListener("click", () => switchTab("personal"));
+        els.tabBusinessBtn.addEventListener("click", () => switchTab("business"));
+        els.themeToggleBtn.addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
+
+        // Export dropdown
+        els.exportMenuBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const open = els.exportDropdown.classList.toggle("open");
+          els.exportMenuBtn.setAttribute("aria-expanded", String(open));
+        });
+        document.addEventListener("click", (e) => { if (!els.exportDropdown.contains(e.target)) closeExportMenu(); });
+        els.expAllCsvBtn.addEventListener("click", () => triggerDownload(`${API_BASE}/api/export/all.csv`, "Downloading combined Personal + Business CSV…"));
+        els.expBundleZipBtn.addEventListener("click", () => triggerDownload(`${API_BASE}/api/export/bundle.zip`, "Downloading separate CSV files (.zip)…"));
+        els.expPersonalCsvBtn.addEventListener("click", () => {
+          const p = new URLSearchParams(); Object.entries(state.filters).forEach(([k, v]) => { if (v) p.set(k, v); });
+          triggerDownload(`${API_BASE}/api/export.csv?${p}`, "Downloading Personal Ledger CSV…");
+        });
+        els.expBusinessCsvBtn.addEventListener("click", () => triggerDownload(`${API_BASE}/api/business/export.csv`, "Downloading Business Orders CSV…"));
+
+        els.currencySelect.addEventListener("change", () => {
+          state.currency = els.currencySelect.value; localStorage.setItem("ledgerflow_currency", state.currency);
+          if (state.activeTab === "business") renderBusinessAll(); else renderAll();
+        });
+        els.retryConnBtn.addEventListener("click", () => { connectSSE(); if (state.activeTab === "business") refreshBusiness(); else refreshAll(); });
+
+        // Personal
+        els.typeExpenseBtn.addEventListener("click", () => setFormType("expense"));
+        els.typeIncomeBtn.addEventListener("click", () => setFormType("income"));
+        els.inputCategory.addEventListener("input", renderCategorySuggestions);
+        els.categoryChips.addEventListener("click", (e) => {
+          const b = e.target.closest(".cat-chip"); if (!b) return;
+          els.inputCategory.value = b.getAttribute("data-cat"); renderCategorySuggestions(); els.inputDescription.focus();
+        });
+        els.recordForm.addEventListener("submit", handleFormSubmit);
+        els.cancelEditBtn.addEventListener("click", resetForm);
+        els.seedBtn.addEventListener("click", handleSeed);
+        els.clearBtn.addEventListener("click", handleClearAll);
+        els.toggleAvgLines.addEventListener("change", () => { state.showAvgLines = els.toggleAvgLines.checked; if (state.analytics) renderBarChart(); });
+        els.clearChartMonthBtn.addEventListener("click", () => { state.filters.month = ""; refreshAll(); });
+        els.trendTabBalance.addEventListener("click", () => { state.trendMode = "balance"; els.trendTabBalance.classList.add("active"); els.trendTabNetAvg.classList.remove("active"); if (state.analytics) renderLineChart(); });
+        els.trendTabNetAvg.addEventListener("click", () => { state.trendMode = "net_avg"; els.trendTabNetAvg.classList.add("active"); els.trendTabBalance.classList.remove("active"); if (state.analytics) renderLineChart(); });
+        els.catTabExpense.addEventListener("click", () => { state.catType = "expense"; els.catTabExpense.classList.add("active"); els.catTabIncome.classList.remove("active"); if (state.analytics) renderCategoryBreakdown(); });
+        els.catTabIncome.addEventListener("click", () => { state.catType = "income"; els.catTabIncome.classList.add("active"); els.catTabExpense.classList.remove("active"); if (state.analytics) renderCategoryBreakdown(); });
+        els.searchInput.addEventListener("input", () => { clearTimeout(state.searchTimer); state.searchTimer = setTimeout(() => { state.filters.q = els.searchInput.value.trim(); refreshAll(); }, 180); });
+        els.filterMonth.addEventListener("change", () => { state.filters.month = els.filterMonth.value; refreshAll(); });
+        els.filterType.addEventListener("change", () => { state.filters.type = els.filterType.value; refreshAll(); });
+        els.filterCategory.addEventListener("change", () => { state.filters.category = els.filterCategory.value; refreshAll(); });
+        els.sortSelect.addEventListener("change", () => { state.filters.sort = els.sortSelect.value; refreshAll(); });
+        els.clearFiltersBtn.addEventListener("click", resetFilters);
+
+        // Business
+        els.bizTypeIncomeBtn.addEventListener("click", () => setBizFormType("income"));
+        els.bizTypeExpenseBtn.addEventListener("click", () => setBizFormType("expense"));
+        els.bizInputCategory.addEventListener("input", renderBizCategorySuggestions);
+        els.bizCategoryChips.addEventListener("click", (e) => {
+          const b = e.target.closest(".cat-chip"); if (!b) return;
+          els.bizInputCategory.value = b.getAttribute("data-cat"); renderBizCategorySuggestions(); els.bizInputDescription.focus();
+        });
+        els.bizOrderForm.addEventListener("submit", handleBizFormSubmit);
+        els.bizCancelEditBtn.addEventListener("click", resetBizForm);
+        els.bizMonthSelect.addEventListener("change", () => { state.bizSelectedMonth = els.bizMonthSelect.value; state.bizFilters.date = ""; refreshBusiness(); });
+        els.bizPrevMonthBtn.addEventListener("click", () => { state.bizSelectedMonth = shiftMonth(state.bizSelectedMonth || todayISO().slice(0, 7), -1); state.bizFilters.date = ""; refreshBusiness(); });
+        els.bizNextMonthBtn.addEventListener("click", () => { state.bizSelectedMonth = shiftMonth(state.bizSelectedMonth || todayISO().slice(0, 7), 1); state.bizFilters.date = ""; refreshBusiness(); });
+        els.bizClearDateBtn.addEventListener("click", () => { state.bizFilters.date = ""; refreshBusiness(); });
+        els.bizSeedBtn.addEventListener("click", handleBizSeed);
+        els.bizClearBtn.addEventListener("click", handleBizClear);
+        els.bizPrintBtn.addEventListener("click", () => window.print());
+        els.bizExportMonthBtn.addEventListener("click", () => {
+          const p = new URLSearchParams(); if (state.bizSelectedMonth) p.set("month", state.bizSelectedMonth);
+          triggerDownload(`${API_BASE}/api/business/export.csv?${p}`, "Downloading monthly Business CSV…");
+        });
+        els.bizTrendDailyBtn.addEventListener("click", () => { state.bizTrendMode = "daily"; els.bizTrendDailyBtn.classList.add("active"); els.bizTrendMonthlyBtn.classList.remove("active"); if (state.bizReport) renderBizTrendChart(); });
+        els.bizTrendMonthlyBtn.addEventListener("click", () => { state.bizTrendMode = "monthly"; els.bizTrendMonthlyBtn.classList.add("active"); els.bizTrendDailyBtn.classList.remove("active"); if (state.bizReport) renderBizTrendChart(); });
+        els.bizSearchInput.addEventListener("input", () => { clearTimeout(state.bizSearchTimer); state.bizSearchTimer = setTimeout(() => { state.bizFilters.q = els.bizSearchInput.value.trim(); refreshBusiness(); }, 180); });
+        els.bizFilterType.addEventListener("change", () => { state.bizFilters.type = els.bizFilterType.value; refreshBusiness(); });
+        els.bizFilterCategory.addEventListener("change", () => { state.bizFilters.category = els.bizFilterCategory.value; refreshBusiness(); });
+        els.bizSortSelect.addEventListener("change", () => { state.bizFilters.sort = els.bizSortSelect.value; refreshBusiness(); });
+        els.bizResetFiltersBtn.addEventListener("click", resetBizFilters);
+
+        // Keyboard shortcuts
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+            e.preventDefault();
+            (state.activeTab === "business" ? els.bizSearchInput : els.searchInput).focus();
+          }
+          if (e.key === "Escape") {
+            closeExportMenu();
+            if (state.editingId !== null) resetForm();
+            if (state.bizEditingId !== null) resetBizForm();
+            if (state.pendingDeleteId !== null) { state.pendingDeleteId = null; renderRecordsTable(); }
+            if (state.bizPendingDeleteId !== null) { state.bizPendingDeleteId = null; renderBizOrdersTable(); }
+          }
+        });
+      }
+
+      /* Bootstrap */
+      applyTheme(state.theme);
+      updateGreeting();
+      els.inputDate.value = todayISO();
+      els.bizInputDate.value = todayISO();
+      renderCurrencyUI();
+      setFormType("expense");
+      setBizFormType("income");
+      initEvents();
+      connectSSE();
+      switchTab(location.hash === "#business" ? "business" : (location.hash === "#personal" ? "personal" : state.activeTab));
+    })();
+  </script>
+</body>
+
+</html>
